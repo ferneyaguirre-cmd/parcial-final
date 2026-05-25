@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Asco</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --verde: #4CAF50;
+    --verde-oscuro: #2d6a30;
+    --lima: #8BC34A;
+    --oliva: #6B8E23;
+    --rojo: #e74c3c;
+    --amarillo: #f1c40f;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(270deg, #0d2a0d, #1a3d1a, #0f3d1a, #1e3d0d);
+    background-size: 800% 800%;
+    animation: fondoFluido 20s ease infinite;
+    color: white;
+}
+@keyframes fondoFluido { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+.navbar { background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); font-family: 'Fredoka One', cursive; padding: 12px 20px; }
+.navbar-brand { color: #8BC34A !important; font-size: 1.3rem; }
+.hero { text-align: center; padding: 60px 20px 40px; }
+.emoji-hero { font-size: 100px; display: inline-block; animation: asco 1.5s infinite alternate; }
+@keyframes asco { 0%{transform:rotate(-3deg) translateY(0)} 100%{transform:rotate(3deg) translateY(-8px)} }
+.hero h1 { font-family: 'Fredoka One', cursive; font-size: 3rem; color: var(--verde); text-shadow: 0 0 30px rgba(76,175,80,0.5); margin-top: 10px; }
+.seccion { background: rgba(255,255,255,0.07); border-radius: 24px; padding: 30px; margin: 20px auto; max-width: 860px; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.1); }
+.seccion h2 { font-family: 'Fredoka One', cursive; color: var(--lima); margin-bottom: 20px; font-size: 1.8rem; }
+.dato-card { background: rgba(255,255,255,0.1); border-radius: 16px; padding: 16px; margin-bottom: 12px; border-left: 4px solid var(--verde); font-size: 0.97rem; line-height: 1.6; }
+.btn-asco { background: linear-gradient(135deg, var(--verde), var(--lima)); color: #0d2a0d; font-family: 'Fredoka One', cursive; font-size: 1rem; border: none; border-radius: 50px; padding: 10px 28px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 20px rgba(76,175,80,0.3); }
+.btn-asco:hover { transform: scale(1.05); box-shadow: 0 6px 25px rgba(76,175,80,0.5); }
+.btn-asco:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ============================
+   ACTIVIDAD 1: TERMÓMETRO DEL ASCO
+   ============================ */
+.termometro-container { display: flex; gap: 30px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+.termometro-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.termometro { width: 60px; height: 300px; background: rgba(255,255,255,0.1); border-radius: 30px; border: 3px solid rgba(255,255,255,0.3); position: relative; overflow: hidden; cursor: pointer; }
+.termometro-fill { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, #e74c3c, #f39c12, #f1c40f, #2ecc71); transition: height 0.5s ease; border-radius: 0 0 30px 30px; }
+.termometro-nivel { font-family: 'Fredoka One', cursive; font-size: 1.4rem; color: var(--lima); }
+.situaciones-list { flex: 1; min-width: 260px; }
+.situacion-item {
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-size: 0.95rem;
+}
+.situacion-item:hover { background: rgba(76,175,80,0.2); border-color: var(--verde); }
+.situacion-item.activa { background: rgba(76,175,80,0.3); border-color: var(--verde); }
+.situacion-item.votada { opacity: 0.6; cursor: default; border-style: dashed; }
+.nivel-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 50px;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+#term-feedback { margin-top: 16px; text-align: center; font-size: 1.05rem; font-weight: 700; color: var(--lima); min-height: 28px; }
+
+/* ============================
+   ACTIVIDAD 2: CLASIFICA EL ASCO
+   ============================ */
+.clasificar-zona { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+.zona-drop {
+    flex: 1; min-width: 160px; max-width: 220px;
+    background: rgba(255,255,255,0.07);
+    border: 2px dashed rgba(255,255,255,0.25);
+    border-radius: 18px;
+    padding: 14px;
+    min-height: 160px;
+    transition: all 0.2s;
+    text-align: center;
+}
+.zona-drop.over { background: rgba(76,175,80,0.2); border-color: var(--verde); }
+.zona-drop h4 { font-family: 'Fredoka One', cursive; font-size: 1rem; margin-bottom: 10px; }
+.zona-drop .zona-emoji { font-size: 2rem; display: block; margin-bottom: 6px; }
+.tarjeta-clasificar {
+    background: rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin: 6px auto;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: grab;
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: transform 0.2s, box-shadow 0.2s;
+    max-width: 200px;
+}
+.tarjeta-clasificar:active { cursor: grabbing; }
+.tarjeta-clasificar:hover { transform: scale(1.04); }
+.tarjeta-clasificar.colocada { cursor: default; opacity: 0.85; }
+.tarjetas-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; min-height: 60px; padding: 10px; border: 2px dashed rgba(255,255,255,0.1); border-radius: 16px; }
+#clasif-msg { text-align: center; font-size: 1.05rem; font-weight: 700; color: var(--lima); min-height: 28px; margin-top: 10px; }
+#clasif-score { text-align: center; font-size: 1rem; margin-top: 6px; opacity: 0.8; }
+
+/* ============================
+   ACTIVIDAD 3: CUERPO EN REACCIÓN
+   ============================ */
+.cuerpo-juego { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+.cuerpo-svg-wrap { position: relative; width: 180px; flex-shrink: 0; }
+.zona-cuerpo {
+    position: absolute;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    background: rgba(255,255,255,0.1);
+}
+.zona-cuerpo:hover { border-color: var(--verde); background: rgba(76,175,80,0.25); transform: scale(1.1); }
+.zona-cuerpo.iluminada { background: rgba(76,175,80,0.45); border-color: var(--lima); box-shadow: 0 0 20px rgba(139,195,74,0.6); }
+.sintomas-lista { flex: 1; min-width: 240px; }
+.sintoma-card {
+    background: rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    border-left: 4px solid transparent;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+.sintoma-card:hover { border-left-color: var(--verde); background: rgba(76,175,80,0.15); }
+.sintoma-card.correcto { border-left-color: var(--lima); background: rgba(107,203,119,0.2); }
+.sintoma-card.incorrecto { border-left-color: var(--rojo); background: rgba(231,76,60,0.15); animation: shake 0.3s; }
+.sintoma-card.seleccionada { border-left-color: var(--amarillo); background: rgba(241,196,15,0.15); }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+#cuerpo-feedback { text-align: center; margin-top: 14px; font-size: 1.05rem; font-weight: 700; color: var(--lima); min-height: 28px; }
+#cuerpo-pregunta { text-align: center; font-size: 1rem; opacity: 0.85; margin-bottom: 14px; font-weight: 700; }
+
+/* ============================
+   ACTIVIDAD 4: ¿QUÉ HARÍAS?
+   ============================ */
+.escenario-card { background: rgba(255,255,255,0.1); border-radius: 18px; padding: 20px; margin-bottom: 16px; }
+.escenario-text { font-size: 1.1rem; margin-bottom: 16px; line-height: 1.6; }
+.opciones-respuesta { display: flex; flex-direction: column; gap: 10px; }
+.opcion-btn {
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    color: white;
+    padding: 12px 16px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+}
+.opcion-btn:hover:not(:disabled) { background: rgba(76,175,80,0.2); border-color: var(--verde); }
+.opcion-btn.elegida-ok { background: rgba(107,203,119,0.3); border-color: #6BCB77; }
+.opcion-btn.elegida-mal { background: rgba(231,76,60,0.3); border-color: var(--rojo); }
+.opcion-btn.era-correcta { background: rgba(241,196,15,0.2); border-color: var(--amarillo); }
+.escenario-explicacion { background: rgba(76,175,80,0.15); border-radius: 12px; padding: 14px; margin-top: 12px; font-size: 0.9rem; line-height: 1.6; display: none; border-left: 3px solid var(--verde); }
+#escenario-nav { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 16px; }
+#escenario-contador { font-weight: 700; color: var(--lima); }
+
+/* ============================
+   HISTORIAS
+   ============================ */
+#historia-texto { width: 100%; min-height: 160px; background: rgba(255,255,255,0.1); border: 2px solid rgba(76,175,80,0.4); border-radius: 16px; color: white; font-family: 'Nunito', sans-serif; font-size: 1rem; padding: 16px; resize: vertical; outline: none; transition: border 0.3s; }
+#historia-texto:focus { border-color: var(--verde); }
+#historia-texto::placeholder { color: rgba(255,255,255,0.4); }
+.historia-card { background: rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 18px; margin-bottom: 12px; border-left: 4px solid var(--verde); font-size: 0.95rem; line-height: 1.6; animation: aparecer 0.4s ease; }
+@keyframes aparecer { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.historia-autor { font-weight: 700; color: var(--lima); margin-bottom: 6px; font-size: 0.9rem; }
+
+.video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.video-grid iframe { width: 100%; height: 200px; border-radius: 14px; border: none; }
+
+/* Progreso */
+.progreso-bar-wrap { height: 8px; background: rgba(255,255,255,0.1); border-radius: 50px; margin-bottom: 20px; overflow: hidden; }
+.progreso-bar-fill { height: 100%; background: linear-gradient(to right, var(--verde), var(--lima)); border-radius: 50px; transition: width 0.4s ease; }
+
+</style>
+</head>
+<body>
+<nav class="navbar navbar-dark px-3">
+    <a class="navbar-brand" href="emociones.html">← Emociones</a>
+    <span class="ms-auto" id="nombre-nav"></span>
+</nav>
+
+<div class="hero">
+    <div class="emoji-hero">🤢</div>
+    <h1>Estás sintiendo Asco</h1>
+    <p style="font-size:1.1rem;opacity:0.85;max-width:500px;margin:12px auto 0;">
+        El asco es una emoción que nos protege. Nos aleja de cosas que percibimos como dañinas o que violan nuestros valores.
+    </p>
+</div>
+<script>
+    const nombre = localStorage.getItem("usuario");
+    if (!nombre) window.location.href = "index.html";
+    document.getElementById("nombre-nav").textContent = "👤 " + nombre;
+</script>
+
+<div class="container pb-5">
+
+<!-- INFO -->
+<div class="seccion">
+    <h2>🧠 ¿Qué es el Asco?</h2>
+    <div class="dato-card"><strong>Definición:</strong> El asco es una emoción de rechazo intenso hacia algo que percibimos como repugnante, amenazante o moralmente inaceptable. Es una de las emociones universales presentes en todas las culturas.</div>
+    <div class="dato-card"><strong>En el cuerpo:</strong> El asco provoca náuseas, fruncimiento del labio superior y la nariz, contracción del estómago y el deseo de alejarse. El cuerpo reacciona físicamente para protegernos.</div>
+    <div class="dato-card"><strong>¿Por qué es importante?</strong> Evolutivamente, el asco nos protegía de alimentos podridos y enfermedades. Hoy también funciona ante situaciones morales que van en contra de nuestros valores.</div>
+    <div class="dato-card"><strong>Dato curioso:</strong> El asco moral activa las mismas zonas cerebrales que el asco físico. ¡Tu cerebro trata la crueldad como si fuera algo literalmente repugnante!</div>
+    <div class="dato-card"><strong>Cómo manejarlo:</strong> Reconoce la señal, aléjate de lo que lo genera, respira profundo y pregúntate si es una reacción física, emocional o moral. Cada tipo tiene su propia respuesta. 🟢</div>
+</div>
+
+<!-- VIDEOS -->
+<div class="seccion">
+    <h2>🎬 Videos sobre el Asco</h2>
+    <div class="video-grid">
+        <iframe src="https://www.youtube.com/embed/wcV3ZrxclQY?si=LjBT4IO7Mx90majv" allowfullscreen title="La ciencia del asco"></iframe>
+        <iframe src="https://www.youtube.com/embed/UDvxGu-pqKk?si=VEc88xZ1ni6FtiWz" allowfullscreen title="Emociones básicas"></iframe>
+        <iframe src="https://www.youtube.com/embed/q0OK_J1mKSI?si=bsHri8510L4wQYXU" allowfullscreen title="Música relajante naturaleza"></iframe>
+    </div>
+</div>
+
+<!-- ACTIVIDAD 1: TERMÓMETRO DEL ASCO -->
+<div class="seccion">
+    <h2>🌡️ Actividad 1: Termómetro del Asco</h2>
+    <p style="opacity:0.8;text-align:center;margin-bottom:20px;">Lee cada situación y haz clic en la que más asco te genera. El termómetro refleja la intensidad.</p>
+    <div class="termometro-container">
+        <div class="termometro-wrap">
+            <div class="termometro" id="termometro-visual">
+                <div class="termometro-fill" id="termometro-fill" style="height:0%"></div>
+            </div>
+            <div class="termometro-nivel" id="term-nivel">—</div>
+        </div>
+        <div class="situaciones-list" id="term-situaciones"></div>
+    </div>
+    <div id="term-feedback"></div>
+    <div class="text-center mt-3"><button class="btn-asco" onclick="iniciarTermometro()">🔄 Reiniciar</button></div>
+</div>
+
+<!-- ACTIVIDAD 2: CLASIFICA EL ASCO -->
+<div class="seccion">
+    <h2>🗂️ Actividad 2: Clasifica el Tipo de Asco</h2>
+    <p style="opacity:0.8;text-align:center;margin-bottom:20px;">Arrastra cada situación a la categoría correcta de asco.</p>
+    <div class="tarjetas-pool" id="clasif-pool"></div>
+    <div class="clasificar-zona" id="clasif-zonas"></div>
+    <div id="clasif-msg"></div>
+    <div id="clasif-score"></div>
+    <div class="text-center mt-3"><button class="btn-asco" onclick="iniciarClasif()">🔄 Reiniciar</button></div>
+</div>
+
+<!-- ACTIVIDAD 3: CUERPO EN REACCIÓN -->
+<div class="seccion">
+    <h2>🫁 Actividad 3: ¿Qué Siente tu Cuerpo?</h2>
+    <p style="opacity:0.8;text-align:center;margin-bottom:14px;">Haz clic en una zona del cuerpo y selecciona el síntoma que corresponde al asco.</p>
+    <div id="cuerpo-pregunta">Haz clic en una zona del cuerpo 👇</div>
+    <div class="cuerpo-juego">
+        <!-- Figura humana SVG -->
+        <div class="cuerpo-svg-wrap" style="min-height:360px;">
+            <svg width="180" height="360" viewBox="0 0 180 360" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+                <!-- Cabeza -->
+                <circle cx="90" cy="45" r="35" fill="rgba(76,175,80,0.2)" stroke="rgba(139,195,74,0.5)" stroke-width="2"/>
+                <!-- Cuello -->
+                <rect x="78" y="78" width="24" height="18" rx="8" fill="rgba(76,175,80,0.15)" stroke="rgba(139,195,74,0.3)" stroke-width="1"/>
+                <!-- Tronco -->
+                <rect x="50" y="94" width="80" height="100" rx="16" fill="rgba(76,175,80,0.2)" stroke="rgba(139,195,74,0.5)" stroke-width="2"/>
+                <!-- Brazo izq -->
+                <rect x="22" y="96" width="28" height="80" rx="12" fill="rgba(76,175,80,0.15)" stroke="rgba(139,195,74,0.3)" stroke-width="1"/>
+                <!-- Brazo der -->
+                <rect x="130" y="96" width="28" height="80" rx="12" fill="rgba(76,175,80,0.15)" stroke="rgba(139,195,74,0.3)" stroke-width="1"/>
+                <!-- Pierna izq -->
+                <rect x="54" y="192" width="32" height="100" rx="12" fill="rgba(76,175,80,0.15)" stroke="rgba(139,195,74,0.3)" stroke-width="1"/>
+                <!-- Pierna der -->
+                <rect x="94" y="192" width="32" height="100" rx="12" fill="rgba(76,175,80,0.15)" stroke="rgba(139,195,74,0.3)" stroke-width="1"/>
+                <!-- Ojos -->
+                <circle cx="80" cy="40" r="4" fill="rgba(255,255,255,0.6)"/>
+                <circle cx="100" cy="40" r="4" fill="rgba(255,255,255,0.6)"/>
+                <!-- Boca expresión asco -->
+                <path d="M78 58 Q90 52 102 58" stroke="rgba(255,255,255,0.6)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <!-- Zonas clickeables -->
+            <div class="zona-cuerpo" id="zona-cara" style="top:10px;left:60px;width:60px;height:60px;" onclick="activarZona('cara')" title="Cara">😐</div>
+            <div class="zona-cuerpo" id="zona-estomago" style="top:118px;left:60px;width:60px;height:52px;border-radius:14px;" onclick="activarZona('estomago')" title="Estómago">🫁</div>
+            <div class="zona-cuerpo" id="zona-garganta" style="top:76px;left:68px;width:44px;height:36px;border-radius:10px;" onclick="activarZona('garganta')" title="Garganta">👅</div>
+            <div class="zona-cuerpo" id="zona-brazos" style="top:110px;left:8px;width:40px;height:60px;border-radius:14px;" onclick="activarZona('brazos')" title="Brazos / manos">🤚</div>
+            <div class="zona-cuerpo" id="zona-piernas" style="top:210px;left:52px;width:76px;height:60px;border-radius:14px;" onclick="activarZona('piernas')" title="Piernas">🦵</div>
+        </div>
+
+        <!-- Síntomas -->
+        <div class="sintomas-lista" id="sintomas-lista">
+            <p style="opacity:0.5;text-align:center;margin-top:40px;">Haz clic en una parte del cuerpo para ver las opciones.</p>
+        </div>
+    </div>
+    <div id="cuerpo-feedback"></div>
+    <div class="text-center mt-3"><button class="btn-asco" onclick="iniciarCuerpo()">🔄 Reiniciar</button></div>
+</div>
+
+<!-- ACTIVIDAD 4: ¿QUÉ HARÍAS? -->
+<div class="seccion">
+    <h2>🤔 Actividad 4: ¿Qué Harías?</h2>
+    <p style="opacity:0.8;text-align:center;margin-bottom:20px;">En cada situación de asco, elige la respuesta más saludable.</p>
+    <div class="progreso-bar-wrap"><div class="progreso-bar-fill" id="escen-progreso" style="width:0%"></div></div>
+    <div id="escenario-container"></div>
+    <div id="escenario-nav">
+        <span id="escenario-contador">Escenario 1 / 5</span>
+        <button class="btn-asco" id="btn-siguiente" onclick="siguienteEscenario()" style="display:none;">Siguiente ▶</button>
+    </div>
+    <div id="escen-puntaje" style="text-align:center;font-size:1.1rem;font-weight:700;color:var(--lima);margin-top:10px;"></div>
+    <div class="text-center mt-3"><button class="btn-asco" onclick="iniciarEscenarios()">🔄 Reiniciar</button></div>
+</div>
+
+<!-- HISTORIAS -->
+<div class="seccion">
+    <h2>📖 Comparte tu Historia de Asco</h2>
+    <p style="opacity:0.8;">¿Qué situación te generó asco? ¿Fue físico o moral? ¿Cómo lo manejaste?</p>
+    <textarea id="historia-texto" placeholder="Cuéntanos... ¿Qué te generó asco? ¿Cómo reaccionó tu cuerpo? ¿Qué hiciste?"></textarea>
+    <div class="text-center mt-3"><button class="btn-asco" onclick="publicarHistoria()">🟢 Publicar mi historia</button></div>
+    <div class="historias-lista" id="historias-lista" style="margin-top:20px;"></div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+/* ============================
+   TERMÓMETRO DEL ASCO
+   ============================ */
+const situacionesTerm = [
+    { texto: '🍖 Encontrar comida podrida en el refrigerador', nivel: 40, etiqueta: 'Leve' },
+    { texto: '🚮 Pisar algo húmedo sin saber qué es', nivel: 60, etiqueta: 'Moderado' },
+    { texto: '🦟 Ver una plaga de cucarachas en tu cocina', nivel: 80, etiqueta: 'Intenso' },
+    { texto: '⚖️ Enterarse de que alguien mintió para dañar a otra persona', nivel: 50, etiqueta: 'Moral-leve' },
+    { texto: '😡 Ver una injusticia grave cometida por alguien de confianza', nivel: 90, etiqueta: 'Moral-intenso' },
+    { texto: '🍵 Tomar un sorbo de leche y darte cuenta de que está agria', nivel: 55, etiqueta: 'Moderado' },
+];
+let termActiva = null;
+
+function iniciarTermometro() {
+    termActiva = null;
+    document.getElementById('termometro-fill').style.height = '0%';
+    document.getElementById('term-nivel').textContent = '—';
+    document.getElementById('term-feedback').textContent = '';
+    const cont = document.getElementById('term-situaciones');
+    cont.innerHTML = '';
+    [...situacionesTerm].sort(() => Math.random() - 0.5).forEach((s, i) => {
+        const div = document.createElement('div');
+        div.className = 'situacion-item';
+        div.innerHTML = s.texto;
+        div.onclick = () => seleccionarSituacion(div, s);
+        cont.appendChild(div);
+    });
+}
+
+function seleccionarSituacion(el, s) {
+    document.querySelectorAll('.situacion-item').forEach(d => d.classList.remove('activa'));
+    el.classList.add('activa');
+    document.getElementById('termometro-fill').style.height = s.nivel + '%';
+    document.getElementById('term-nivel').textContent = s.nivel + '% — ' + s.etiqueta;
+    const frases = {
+        'Leve': 'Es incómodo, pero manejable. Una respiración profunda puede ayudar. 🟡',
+        'Moderado': 'Tu cuerpo está enviando una señal clara. Aléjate y toma distancia física. 🟠',
+        'Intenso': '¡Señal de alerta máxima! Tu cuerpo dice: huye. Respeta esa reacción. 🔴',
+        'Moral-leve': 'El asco moral es real. Nombra lo que te molesta y pon límites. 🟡',
+        'Moral-intenso': 'El asco moral intenso protege tus valores. Expresa lo que sientes con palabras. 🔴',
+    };
+    document.getElementById('term-feedback').textContent = frases[s.etiqueta] || '';
+}
+iniciarTermometro();
+
+/* ============================
+   CLASIFICA EL ASCO
+   ============================ */
+const categoriasClasif = [
+    { id: 'fisico', nombre: 'Asco Físico', emoji: '🤢', desc: 'Olores, sabores, texturas' },
+    { id: 'moral', nombre: 'Asco Moral', emoji: '😤', desc: 'Injusticias, traición, crueldad' },
+    { id: 'social', nombre: 'Asco Social', emoji: '😬', desc: 'Comportamientos inaceptables' },
+];
+const tarjetasClasif = [
+    { texto: '🦠 Tocar algo viscoso y desconocido', categoria: 'fisico' },
+    { texto: '💸 Ver a alguien robar a una persona mayor', categoria: 'moral' },
+    { texto: '🗣️ Alguien que escupe al hablar', categoria: 'social' },
+    { texto: '🍜 Comida con gusanos', categoria: 'fisico' },
+    { texto: '🤥 Un político corrupto que miente', categoria: 'moral' },
+    { texto: '📱 Alguien en el cine en llamada a gritos', categoria: 'social' },
+    { texto: '🪱 Encontrar un bicho en la fruta', categoria: 'fisico' },
+    { texto: '😈 Alguien que lastima animales', categoria: 'moral' },
+    { texto: '🧻 No lavarse las manos después del baño', categoria: 'social' },
+];
+let clasifDrag = null;
+
+function iniciarClasif() {
+    document.getElementById('clasif-msg').textContent = '';
+    document.getElementById('clasif-score').textContent = '';
+    const pool = document.getElementById('clasif-pool');
+    pool.innerHTML = '';
+    const zonasDiv = document.getElementById('clasif-zonas');
+    zonasDiv.innerHTML = '';
+
+    categoriasClasif.forEach(cat => {
+        const zona = document.createElement('div');
+        zona.className = 'zona-drop';
+        zona.dataset.cat = cat.id;
+        zona.innerHTML = `<span class="zona-emoji">${cat.emoji}</span><h4>${cat.nombre}</h4><small style="opacity:0.6;">${cat.desc}</small>`;
+        zona.addEventListener('dragover', e => { e.preventDefault(); zona.classList.add('over'); });
+        zona.addEventListener('dragleave', () => zona.classList.remove('over'));
+        zona.addEventListener('drop', e => { e.preventDefault(); zona.classList.remove('over'); soltarTarjeta(zona); });
+        zonasDiv.appendChild(zona);
+    });
+
+    [...tarjetasClasif].sort(() => Math.random() - 0.5).forEach(t => {
+        const card = document.createElement('div');
+        card.className = 'tarjeta-clasificar';
+        card.textContent = t.texto;
+        card.draggable = true;
+        card.dataset.cat = t.categoria;
+        card.addEventListener('dragstart', () => { clasifDrag = card; });
+        // Touch support
+        card.addEventListener('touchstart', e => { clasifDrag = card; card.style.opacity = '0.6'; }, {passive:true});
+        card.addEventListener('touchend', () => { card.style.opacity = '1'; });
+        pool.appendChild(card);
+    });
+}
+
+function soltarTarjeta(zona) {
+    if (!clasifDrag) return;
+    const catEsperada = clasifDrag.dataset.cat;
+    const catZona = zona.dataset.cat;
+    clasifDrag.classList.add('colocada');
+    clasifDrag.draggable = false;
+    zona.appendChild(clasifDrag);
+    if (catEsperada === catZona) {
+        clasifDrag.style.borderColor = '#6BCB77';
+        clasifDrag.style.background = 'rgba(107,203,119,0.3)';
+    } else {
+        clasifDrag.style.borderColor = '#e74c3c';
+        clasifDrag.style.background = 'rgba(231,76,60,0.2)';
+    }
+    clasifDrag = null;
+    revisarClasif();
+}
+
+function revisarClasif() {
+    const pool = document.getElementById('clasif-pool');
+    if (pool.querySelectorAll('.tarjeta-clasificar').length > 0) return;
+    let correctas = 0;
+    document.querySelectorAll('.zona-drop').forEach(zona => {
+        zona.querySelectorAll('.tarjeta-clasificar').forEach(card => {
+            if (card.dataset.cat === zona.dataset.cat) correctas++;
+        });
+    });
+    const total = tarjetasClasif.length;
+    document.getElementById('clasif-msg').textContent = correctas === total ? '🌿 ¡Perfecto! Clasificaste todo correctamente.' : `✅ ${correctas} de ${total} correctas.`;
+    document.getElementById('clasif-score').textContent = `Puntaje: ${correctas}/${total}`;
+}
+iniciarClasif();
+
+/* ============================
+   CUERPO EN REACCIÓN
+   ============================ */
+const zonasSintomas = {
+    cara: {
+        label: '😐 Cara — ¿Qué hace tu cara cuando sientes asco?',
+        correcto: 'Frunce la nariz y el labio superior se levanta',
+        opciones: [
+            'Frunce la nariz y el labio superior se levanta',
+            'Los ojos se abren mucho y las cejas suben',
+            'La mandíbula se tensa y los dientes se aprietan',
+            'Las mejillas se sonrojan intensamente',
+        ]
+    },
+    estomago: {
+        label: '🫁 Estómago — ¿Cómo reacciona el estómago ante el asco?',
+        correcto: 'Se contrae y genera sensación de náusea',
+        opciones: [
+            'Se infla y genera sensación de hambre',
+            'Se contrae y genera sensación de náusea',
+            'Produce más ácido para digerir',
+            'Se relaja completamente',
+        ]
+    },
+    garganta: {
+        label: '👅 Garganta — ¿Qué sientes en la garganta con el asco?',
+        correcto: 'Sensación de arcada o ganas de vomitar',
+        opciones: [
+            'Un nudo difícil de tragar',
+            'Sensación de arcada o ganas de vomitar',
+            'Sequedad extrema',
+            'Aumento de la salivación para hablar',
+        ]
+    },
+    brazos: {
+        label: '🤚 Brazos y manos — ¿Qué hace tu cuerpo para alejarse del asco?',
+        correcto: 'Los brazos se retiran o empujan el objeto lejos',
+        opciones: [
+            'Los puños se cierran en señal de ataque',
+            'Los brazos se retiran o empujan el objeto lejos',
+            'Las manos se abren como para atrapar algo',
+            'Los brazos se elevan sobre la cabeza',
+        ]
+    },
+    piernas: {
+        label: '🦵 Piernas — ¿Cómo reaccionan las piernas ante el asco?',
+        correcto: 'Se activan para alejarse rápidamente del estímulo',
+        opciones: [
+            'Se paralizan completamente sin poder moverse',
+            'Se activan para alejarse rápidamente del estímulo',
+            'Se tensan para preparar un salto',
+            'Se doblan en señal de sumisión',
+        ]
+    },
+};
+let zonaActiva = null, cuerpoAciertos = 0, cuerpoRespondidas = [];
+
+function iniciarCuerpo() {
+    zonaActiva = null; cuerpoAciertos = 0; cuerpoRespondidas = [];
+    document.getElementById('cuerpo-pregunta').textContent = 'Haz clic en una zona del cuerpo 👇';
+    document.getElementById('sintomas-lista').innerHTML = '<p style="opacity:0.5;text-align:center;margin-top:40px;">Haz clic en una parte del cuerpo para ver las opciones.</p>';
+    document.getElementById('cuerpo-feedback').textContent = '';
+    Object.keys(zonasSintomas).forEach(id => {
+        const el = document.getElementById('zona-' + id);
+        if (el) el.classList.remove('iluminada');
+    });
+}
+
+function activarZona(id) {
+    if (cuerpoRespondidas.includes(id)) return;
+    Object.keys(zonasSintomas).forEach(k => {
+        const el = document.getElementById('zona-' + k);
+        if (el) el.classList.remove('iluminada');
+    });
+    const el = document.getElementById('zona-' + id);
+    if (el) el.classList.add('iluminada');
+    const zona = zonasSintomas[id];
+    document.getElementById('cuerpo-pregunta').textContent = zona.label;
+    const lista = document.getElementById('sintomas-lista');
+    lista.innerHTML = '';
+    [...zona.opciones].sort(() => Math.random() - 0.5).forEach(op => {
+        const card = document.createElement('div');
+        card.className = 'sintoma-card';
+        card.textContent = op;
+        card.onclick = () => responderSintoma(card, op, zona.correcto, id, lista);
+        lista.appendChild(card);
+    });
+}
+
+function responderSintoma(card, opcion, correcto, id, lista) {
+    lista.querySelectorAll('.sintoma-card').forEach(c => c.onclick = null);
+    if (opcion === correcto) {
+        card.classList.add('correcto');
+        cuerpoAciertos++;
+        document.getElementById('cuerpo-feedback').textContent = '✅ ¡Correcto! El cuerpo reacciona así para protegerte.';
+    } else {
+        card.classList.add('incorrecto');
+        lista.querySelectorAll('.sintoma-card').forEach(c => {
+            if (c.textContent === correcto) c.classList.add('correcto');
+        });
+        document.getElementById('cuerpo-feedback').textContent = '❌ No exacto. La respuesta correcta está resaltada en verde.';
+    }
+    cuerpoRespondidas.push(id);
+    const el = document.getElementById('zona-' + id);
+    if (el) { el.classList.remove('iluminada'); el.style.opacity = '0.4'; el.style.cursor = 'default'; }
+    if (cuerpoRespondidas.length === Object.keys(zonasSintomas).length) {
+        setTimeout(() => {
+            document.getElementById('cuerpo-feedback').textContent = `🏁 Completaste todas las zonas. Aciertos: ${cuerpoAciertos}/${Object.keys(zonasSintomas).length}`;
+        }, 1000);
+    }
+}
+iniciarCuerpo();
+
+/* ============================
+   ESCENARIOS: ¿QUÉ HARÍAS?
+   ============================ */
+const escenarios = [
+    {
+        texto: '🍽️ En un restaurante, el mesero trae tu plato y notas que la comida huele rancio y tiene un aspecto extraño. Te da mucho asco. ¿Qué harías?',
+        opciones: [
+            { texto: 'Comerte todo para no ser grosero con el mesero.', correcta: false },
+            { texto: 'Llamar al mesero con calma y explicar el problema, pedir que lo cambien.', correcta: true },
+            { texto: 'Escupir la comida en la mesa y quejarte a gritos.', correcta: false },
+            { texto: 'Ignorarlo y simplemente no comer.', correcta: false },
+        ],
+        explicacion: '✅ La respuesta saludable es comunicar el problema con calma. El asco te dio una señal importante: ¡hazle caso! Pero también es posible expresarlo de forma respetuosa.'
+    },
+    {
+        texto: '😡 Tu compañero de trabajo se burla cruelmente de alguien más débil. Sientes un asco moral muy fuerte. ¿Qué harías?',
+        opciones: [
+            { texto: 'Unirte a las burlas para no quedar mal.', correcta: false },
+            { texto: 'Quedarte en silencio y alejarte sin hacer nada.', correcta: false },
+            { texto: 'Decir con firmeza que ese comportamiento no está bien y apoyar a la persona afectada.', correcta: true },
+            { texto: 'Insultarlo a él también para que sepa cómo se siente.', correcta: false },
+        ],
+        explicacion: '✅ El asco moral es una brújula ética. Te indica cuándo algo va en contra de tus valores. Actuar desde ese asco, con firmeza y sin violencia, es lo más poderoso.'
+    },
+    {
+        texto: '🦟 Llegas a casa de un amigo y el lugar está muy sucio: basura acumulada, malos olores, bichos. Sientes asco físico intenso. ¿Qué harías?',
+        opciones: [
+            { texto: 'Quedarte callado toda la visita fingiendo que todo está bien.', correcta: false },
+            { texto: 'Salir corriendo sin decir nada.', correcta: false },
+            { texto: 'Decirle a tu amigo con cuidado que te cuesta estar en ese ambiente, y ofrecerte a ayudar a limpiar si acepta.', correcta: true },
+            { texto: 'Publicar fotos de la casa sucia en redes sociales.', correcta: false },
+        ],
+        explicacion: '✅ El asco te protege, pero la relación también importa. Ser honesto con tacto y ofrecer apoyo es una forma de cuidar a los dos.'
+    },
+    {
+        texto: '📺 Ves en las noticias un caso de abuso animal que te produce asco y rabia moral. Sientes que no puedes dejar de pensar en eso. ¿Qué harías?',
+        opciones: [
+            { texto: 'Consumir más contenido sobre el tema hasta quedarte paralizado de tristeza.', correcta: false },
+            { texto: 'Apagar las noticias, respirar, y canalizar la emoción en algo concreto como firmar una petición o hacer una donación.', correcta: true },
+            { texto: 'Ignorar completamente la noticia porque "no es tu problema".', correcta: false },
+            { texto: 'Responder con mensajes agresivos a desconocidos en internet.', correcta: false },
+        ],
+        explicacion: '✅ El asco moral puede agotarte si te quedas solo en la reacción. Convertirlo en acción concreta y luego desconectarte para cuidarte es la respuesta más saludable.'
+    },
+    {
+        texto: '🤝 Un conocido te pide dinero prestado por décima vez y sabes que nunca devuelve lo que le prestan. Sientes rechazo y asco moral. ¿Qué harías?',
+        opciones: [
+            { texto: 'Prestárselo de nuevo para evitar el conflicto.', correcta: false },
+            { texto: 'Insultarlo y decirle lo que piensas de él con palabras hirientes.', correcta: false },
+            { texto: 'Decirle con claridad que no puedes prestarle y poner ese límite sin explicar demasiado.', correcta: true },
+            { texto: 'Desaparecer y bloquear todo contacto sin decir nada.', correcta: false },
+        ],
+        explicacion: '✅ El asco moral a veces nos dice que alguien está cruzando nuestros límites repetidamente. Poner un límite claro y directo protege tu bienestar.'
+    },
+];
+
+let escenarioActual = 0, escenarioPuntaje = 0;
+
+function iniciarEscenarios() {
+    escenarioActual = 0; escenarioPuntaje = 0;
+    document.getElementById('escen-puntaje').textContent = '';
+    document.getElementById('btn-siguiente').style.display = 'none';
+    mostrarEscenario();
+}
+
+function mostrarEscenario() {
+    const pct = (escenarioActual / escenarios.length) * 100;
+    document.getElementById('escen-progreso').style.width = pct + '%';
+    document.getElementById('escenario-contador').textContent = `Escenario ${escenarioActual + 1} / ${escenarios.length}`;
+    const e = escenarios[escenarioActual];
+    const cont = document.getElementById('escenario-container');
+    cont.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'escenario-card';
+    const opcShuffled = [...e.opciones].sort(() => Math.random() - 0.5);
+    card.innerHTML = `<div class="escenario-text">${e.texto}</div><div class="opciones-respuesta">${opcShuffled.map((o, i) => `<button class="opcion-btn" onclick="elegirOpcion(this, ${o.correcta}, ${e.opciones.indexOf(o)}, ${escenarioActual})">${o.texto}</button>`).join('')}</div><div class="escenario-explicacion" id="escen-expl"></div>`;
+    cont.appendChild(card);
+    document.getElementById('btn-siguiente').style.display = 'none';
+}
+
+function elegirOpcion(btn, correcta, idxOrig, idxEsc) {
+    const btns = document.querySelectorAll('.opcion-btn');
+    btns.forEach(b => b.disabled = true);
+    const e = escenarios[idxEsc];
+    if (correcta) {
+        btn.classList.add('elegida-ok');
+        escenarioPuntaje++;
+    } else {
+        btn.classList.add('elegida-mal');
+        btns.forEach(b => {
+            const idx = [...btns].indexOf(b);
+            // Encuentra cuál es la correcta buscando el texto
+        });
+        // Resaltar la correcta
+        btns.forEach(b => {
+            const texto = b.textContent;
+            e.opciones.forEach(op => {
+                if (op.correcta && op.texto === texto) b.classList.add('era-correcta');
+            });
+        });
+    }
+    const expl = document.getElementById('escen-expl');
+    expl.textContent = e.explicacion;
+    expl.style.display = 'block';
+    if (escenarioActual < escenarios.length - 1) {
+        document.getElementById('btn-siguiente').style.display = 'inline-block';
+    } else {
+        document.getElementById('escen-progreso').style.width = '100%';
+        setTimeout(() => {
+            document.getElementById('escen-puntaje').textContent = `🏁 Completaste todos los escenarios. Puntaje: ${escenarioPuntaje}/${escenarios.length}`;
+        }, 800);
+    }
+}
+
+function siguienteEscenario() {
+    escenarioActual++;
+    document.getElementById('btn-siguiente').style.display = 'none';
+    mostrarEscenario();
+}
+iniciarEscenarios();
+
+/* ============================
+   HISTORIAS
+   ============================ */
+let historias = JSON.parse(localStorage.getItem('historias-asco') || '[]');
+function renderHistorias() {
+    const lista = document.getElementById('historias-lista');
+    lista.innerHTML = '';
+    if (historias.length === 0) { lista.innerHTML = '<p style="opacity:0.5;text-align:center;">Aún no hay historias. ¡Sé el primero!</p>'; return; }
+    [...historias].reverse().forEach(h => {
+        const card = document.createElement('div');
+        card.className = 'historia-card';
+        card.innerHTML = `<div class="historia-autor">🟢 ${h.autor} — <span style="opacity:0.6;font-size:0.8rem;">${h.fecha}</span></div><p style="margin:0;">${h.texto}</p>`;
+        lista.appendChild(card);
+    });
+}
+function publicarHistoria() {
+    const texto = document.getElementById('historia-texto').value.trim();
+    if (!texto) { alert('Escribe tu historia primero 😊'); return; }
+    const autor = localStorage.getItem('usuario') || 'Anónimo';
+    const fecha = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+    historias.push({ autor, texto, fecha });
+    localStorage.setItem('historias-asco', JSON.stringify(historias));
+    document.getElementById('historia-texto').value = '';
+    renderHistorias();
+}
+renderHistorias();
+</script>
+</body>
+</html>

@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calma</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(270deg, #0a1f1a, #0d2b2b, #0f3322, #0a1e2e);
+    background-size: 800% 800%;
+    animation: fondoFluido 25s ease infinite;
+    color: white;
+    overflow-x: hidden;
+}
+@keyframes fondoFluido {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.onda {
+    position: fixed;
+    border-radius: 50%;
+    border: 1px solid rgba(100, 220, 180, 0.15);
+    animation: expandir linear infinite;
+    pointer-events: none;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 0;
+}
+@keyframes expandir {
+    0% { width: 0; height: 0; opacity: 0.5; }
+    100% { width: 120vw; height: 120vw; opacity: 0; }
+}
+
+.navbar {
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.emoji-principal {
+    font-size: 120px;
+    display: block;
+    animation: flotar 4s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 30px rgba(80, 220, 170, 0.6));
+}
+@keyframes flotar {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-14px); }
+}
+
+.tarjeta {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(80, 220, 170, 0.25);
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 680px;
+    margin: 0 auto;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 50px rgba(50, 180, 140, 0.1);
+}
+
+.consejo {
+    background: rgba(80, 220, 170, 0.07);
+    border-left: 4px solid #50dcaa;
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px;
+    margin: 10px 0;
+    font-size: 15px;
+    transition: background 0.4s;
+}
+.consejo:hover { background: rgba(80, 220, 170, 0.15); }
+
+/* ─── RESPIRACIÓN ─── */
+.circulo-respiracion {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(80,220,170,0.4), rgba(80,220,170,0.05));
+    border: 2px solid rgba(80,220,170,0.5);
+    margin: 20px auto;
+    animation: respirar 4s ease-in-out infinite;
+}
+@keyframes respirar {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.4); opacity: 1; }
+}
+.texto-respiracion {
+    font-size: 13px;
+    color: rgba(80,220,170,0.7);
+}
+
+/* ─── SEPARADOR ─── */
+.separador {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, #1a6655, #50dcaa);
+    border-radius: 2px;
+    margin: 0 auto 30px;
+}
+.seccion-titulo {
+    font-family: 'Cormorant Garamond', serif;
+    color: #50dcaa;
+    font-size: 1.7rem;
+    text-align: center;
+    margin-bottom: 8px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+}
+.seccion-subtitulo {
+    text-align: center;
+    color: rgba(255,255,255,0.38);
+    font-size: 13px;
+    margin-bottom: 24px;
+}
+
+/* ─── ACTIVIDADES ─── */
+.actividades-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    max-width: 680px;
+    margin: 0 auto 40px;
+}
+.actividad-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(80,220,170,0.18);
+    border-radius: 18px;
+    padding: 22px 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    backdrop-filter: blur(6px);
+    position: relative;
+    overflow: hidden;
+}
+.actividad-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(80,220,170,0.07), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+    border-radius: 18px;
+}
+.actividad-card:hover::before { opacity: 1; }
+.actividad-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(80,220,170,0.45);
+    box-shadow: 0 8px 30px rgba(80,220,170,0.1);
+}
+.actividad-icon { font-size: 38px; display: block; margin-bottom: 10px; }
+.actividad-card h5 { font-size: 14px; font-weight: 500; margin: 0 0 6px; color: #fff; }
+.actividad-card p { font-size: 12px; color: rgba(255,255,255,0.45); margin: 0; line-height: 1.4; }
+.actividad-detalle {
+    display: none;
+    background: rgba(80,220,170,0.07);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #a0f0d4;
+    text-align: left;
+    line-height: 1.6;
+}
+.actividad-card.abierta .actividad-detalle { display: block; }
+
+/* ─── AFIRMACIONES ─── */
+.afirmacion {
+    background: rgba(80,220,170,0.05);
+    border: 1px solid rgba(80,220,170,0.18);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 8px auto;
+    font-size: 14px;
+    color: #a0f0d4;
+    cursor: pointer;
+    transition: all 0.4s;
+    max-width: 680px;
+    display: block;
+    text-align: left;
+}
+.afirmacion:hover { background: rgba(80,220,170,0.13); transform: scale(1.01); }
+
+/* ─── JUEGO RESPIRACIÓN GUIADA ─── */
+.juego-wrap { max-width: 680px; margin: 0 auto 40px; }
+.juego-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(80,220,170,0.18);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+}
+.circulo-grande {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(80,220,170,0.35), rgba(80,220,170,0.04));
+    border: 3px solid rgba(80,220,170,0.4);
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 500;
+    color: #a0f0d4;
+    transition: transform 0.1s linear;
+    box-shadow: 0 0 30px rgba(80,220,170,0.1);
+    user-select: none;
+}
+.progreso-barra-wrap {
+    background: rgba(255,255,255,0.07);
+    border-radius: 20px;
+    height: 6px;
+    margin: 12px 0 6px;
+    overflow: hidden;
+}
+.progreso-barra {
+    height: 100%;
+    background: linear-gradient(90deg, #1a6655, #50dcaa);
+    border-radius: 20px;
+    width: 0%;
+    transition: width 0.1s linear;
+}
+.btn-calma {
+    background: linear-gradient(135deg, #1a6655, #50dcaa);
+    border: none;
+    border-radius: 30px;
+    padding: 10px 26px;
+    color: #001a14;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin: 6px;
+    font-family: 'DM Sans', sans-serif;
+}
+.btn-calma:hover { transform: scale(1.04); box-shadow: 0 0 18px rgba(80,220,170,0.35); }
+.btn-sec {
+    background: rgba(80,220,170,0.08);
+    border: 1px solid rgba(80,220,170,0.25);
+    border-radius: 30px;
+    padding: 10px 26px;
+    color: #50dcaa;
+    font-size: 14px;
+    cursor: pointer;
+    margin: 6px;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+}
+.btn-sec:hover { background: rgba(80,220,170,0.16); }
+.ciclos-txt { font-size: 12px; color: #50dcaa; margin-top: 8px; }
+
+/* ─── JUEGO SCAN CORPORAL ─── */
+.scan-cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 16px 0;
+}
+.zona-card {
+    background: rgba(80,220,170,0.05);
+    border: 1px solid rgba(80,220,170,0.15);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.35s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+}
+.zona-card:hover, .zona-card.activa {
+    background: rgba(80,220,170,0.13);
+    border-color: rgba(80,220,170,0.4);
+}
+.zona-icon { font-size: 24px; flex-shrink: 0; }
+.zona-nombre { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+.zona-desc { font-size: 12px; color: rgba(255,255,255,0.45); }
+.zona-instruccion {
+    display: none;
+    font-size: 12px;
+    color: #a0f0d4;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(80,220,170,0.15);
+    line-height: 1.6;
+}
+.zona-card.activa .zona-instruccion { display: block; }
+
+/* ─── JUEGO NATURALEZA ─── */
+.naturaleza-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(80,220,170,0.18);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+}
+.sonido-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+}
+.sonido-btn {
+    background: rgba(80,220,170,0.06);
+    border: 1px solid rgba(80,220,170,0.2);
+    border-radius: 14px;
+    padding: 18px 10px;
+    color: #a0f0d4;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+.sonido-btn .s-icon { font-size: 28px; }
+.sonido-btn:hover, .sonido-btn.activo {
+    background: rgba(80,220,170,0.18);
+    border-color: #50dcaa;
+    color: white;
+}
+.temporizador-txt { font-size: 36px; font-family: 'Cormorant Garamond', serif; color: #50dcaa; margin: 8px 0; }
+.temporizador-label { font-size: 12px; color: rgba(255,255,255,0.4); }
+
+/* ─── MEDIDOR ─── */
+.contador-wrap { max-width: 680px; margin: 0 auto 40px; }
+.contador-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(80,220,170,0.18);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+}
+.intensidad-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 20px;
+    background: linear-gradient(90deg, rgba(80,220,170,0.15), rgba(80,220,170,0.7));
+    outline: none;
+    margin: 16px 0;
+    cursor: pointer;
+}
+.intensidad-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #50dcaa;
+    box-shadow: 0 0 10px rgba(80,220,170,0.5);
+    cursor: pointer;
+}
+.valor-intensidad { font-size: 48px; font-family: 'Cormorant Garamond', serif; color: #50dcaa; line-height: 1; }
+.mensaje-intensidad { font-size: 13px; color: rgba(255,255,255,0.45); margin-top: 6px; }
+
+/* ─── VIDEOS ─── */
+.videos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    max-width: 680px;
+    margin: 0 auto 40px;
+}
+.video-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(80,220,170,0.18);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: all 0.35s;
+}
+.video-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(80,220,170,0.45);
+    box-shadow: 0 8px 30px rgba(80,220,170,0.1);
+}
+.video-thumb { position: relative; width: 100%; padding-bottom: 56.25%; background: #001a14; overflow: hidden; }
+.video-thumb iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+.video-info { padding: 14px 16px; }
+.video-info h5 { font-size: 13px; font-weight: 500; margin: 0 0 4px; color: #fff; line-height: 1.4; }
+.video-info p { font-size: 12px; color: rgba(255,255,255,0.4); margin: 0; }
+.video-tag {
+    display: inline-block;
+    background: rgba(80,220,170,0.18);
+    color: #50dcaa;
+    border-radius: 20px;
+    font-size: 11px;
+    padding: 2px 10px;
+    margin-bottom: 6px;
+}
+
+.btn-volver {
+    background: linear-gradient(135deg, #1a6655, #50dcaa);
+    border: none;
+    border-radius: 30px;
+    padding: 12px 32px;
+    color: #001a14;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    display: inline-block;
+}
+.btn-volver:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(80, 220, 170, 0.5);
+    color: #001a14;
+}
+
+h2 { color: #50dcaa; font-family: 'Cormorant Garamond', serif; font-weight: 400; }
+
+.tip-flotante {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: rgba(0,20,15,0.95);
+    border: 1px solid rgba(80,220,170,0.35);
+    border-radius: 16px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #a0f0d4;
+    max-width: 260px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease;
+    pointer-events: none;
+}
+.tip-flotante.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="tip-flotante" id="tip-flotante">🌊 La calma que sientes es una fortaleza.</div>
+
+<!-- Ondas de fondo -->
+<script>
+for (let i = 0; i < 5; i++) {
+    const o = document.createElement('div');
+    o.classList.add('onda');
+    o.style.animationDuration = (8 + i * 4) + 's';
+    o.style.animationDelay = (i * 2) + 's';
+    document.body.appendChild(o);
+}
+</script>
+
+<nav class="navbar navbar-dark px-3">
+    <a class="navbar-brand" href="emociones.html">← Emociones</a>
+    <span class="ms-auto" id="nombre-nav"></span>
+</nav>
+
+<div class="text-center mt-5 px-3">
+    <span class="emoji-principal">😌</span>
+    <h1 class="mt-3 mb-1">Sientes <span style="color:#50dcaa">Calma</span></h1>
+    <p class="text-white-50 mb-4">Estás en un momento de paz. Disfrútalo y protégelo.</p>
+
+    <!-- Círculo de respiración original -->
+    <div class="circulo-respiracion"></div>
+    <p class="texto-respiracion" id="txt-resp">Respira...</p>
+
+    <!-- ═══ SECCIÓN 1: CONSEJOS ═══ -->
+    <div class="tarjeta mb-5 mt-4">
+        <h2 class="mb-3">¿Qué puedes hacer?</h2>
+        <div class="consejo">📓 <strong>Escribe o dibuja</strong> — la calma es el mejor momento para reflexionar y crear.</div>
+        <div class="consejo">🌿 <strong>Conéctate con la naturaleza</strong> — camina, observa, respira aire fresco.</div>
+        <div class="consejo">🎵 <strong>Escucha música tranquila</strong> — amplifica y prolonga este estado.</div>
+        <div class="consejo">💆 <strong>Haz algo que disfrutes</strong> — leer, meditar, cocinar. Aprovecha esta energía.</div>
+        <div class="mt-4 p-3 rounded" style="background:rgba(80,220,170,0.06); border:1px solid rgba(80,220,170,0.2);">
+            <p class="mb-0" style="font-size:14px; color:#ccc;">
+                🌊 La calma es una fortaleza. Llevarla dentro te ayuda a enfrentar cualquier tormenta.
+            </p>
+        </div>
+    </div>
+
+    <!-- ═══ AFIRMACIONES ═══ -->
+    <div style="max-width:680px; margin:0 auto 40px;" class="text-start">
+        <p class="text-center text-white-50 mb-2" style="font-size:13px;">Toca una afirmación para anclarla 🌿</p>
+        <div class="afirmacion" onclick="this.style.background='rgba(80,220,170,0.2)'; this.style.color='white';">
+            🌊 "Estoy en paz. Este momento me pertenece."
+        </div>
+        <div class="afirmacion" onclick="this.style.background='rgba(80,220,170,0.2)'; this.style.color='white';">
+            🌿 "Desde esta calma puedo ver con claridad y actuar con sabiduría."
+        </div>
+        <div class="afirmacion" onclick="this.style.background='rgba(80,220,170,0.2)'; this.style.color='white';">
+            ✨ "Llevo esta paz conmigo a donde vaya."
+        </div>
+    </div>
+
+    <!-- ═══ SECCIÓN 2: ACTIVIDADES ═══ -->
+    <div class="separador"></div>
+    <h2 class="seccion-titulo">🎯 Actividades para ti</h2>
+    <p class="seccion-subtitulo">Toca cada tarjeta para explorarla</p>
+
+    <div class="actividades-grid">
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">📔</span>
+            <h5>Escribe en tu diario</h5>
+            <p>Usa la calma para reflexionar</p>
+            <div class="actividad-detalle">
+                Empieza con: <em>"En este momento tranquilo, me doy cuenta de que..."</em> Escribe sin censura durante 5 minutos. La calma es el terreno fértil de la autoconciencia.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">🌿</span>
+            <h5>Baño de bosque</h5>
+            <p>Sal y conecta con la naturaleza</p>
+            <div class="actividad-detalle">
+                Sal 15 minutos al exterior. Sin teléfono. Nombra mentalmente 5 cosas que ves, 4 que escuchas, 3 que puedes tocar. Este ejercicio ancla la calma en el cuerpo.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">🎨</span>
+            <h5>Creación libre</h5>
+            <p>Pinta, dibuja o crea sin objetivo</p>
+            <div class="actividad-detalle">
+                Toma un papel y dibuja formas que sientas tranquilas: ondas, círculos, líneas suaves. No hay resultado correcto. Solo deja que la mano fluya durante 10 minutos.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">📚</span>
+            <h5>Lectura lenta</h5>
+            <p>Lee con atención plena</p>
+            <div class="actividad-detalle">
+                Elige un libro o texto que te guste. Lee despacio, saboreando cada frase. Si tu mente divaga, vuelve sin juzgarte. La calma y la lectura se alimentan mutuamente.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">☕</span>
+            <h5>Ritual consciente</h5>
+            <p>Un té, café o agua con atención plena</p>
+            <div class="actividad-detalle">
+                Prepara una bebida caliente lentamente. Observa el vapor, huele el aroma, siente el calor en tus manos. Bebe cada sorbo con plena atención. Dura solo 5 minutos — vale mucho.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">🌙</span>
+            <h5>Planea desde la calma</h5>
+            <p>Las mejores decisiones nacen aquí</p>
+            <div class="actividad-detalle">
+                Escribe una lista de lo que quieres lograr esta semana. Desde la calma, las metas se ven más claras y las estrategias más sabias. No desde el estrés — desde aquí.
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ JUEGO 1: RESPIRACIÓN GUIADA ═══ -->
+    <div class="separador"></div>
+    <h2 class="seccion-titulo">🎮 Juegos interactivos</h2>
+    <p class="seccion-subtitulo">Experiencias para profundizar tu estado de calma</p>
+
+    <div class="juego-wrap">
+        <div class="juego-box">
+            <h5 style="color:#50dcaa; margin-bottom:6px;">🌬️ Respiración 4-7-8</h5>
+            <p style="font-size:13px; color:rgba(255,255,255,0.4); margin-bottom:16px;">Esta técnica activa el sistema nervioso parasimpático. Sigue el círculo.</p>
+            <div class="circulo-grande" id="circulo-grande">Presiona inicio</div>
+            <div class="progreso-barra-wrap"><div class="progreso-barra" id="barra-478"></div></div>
+            <p id="instruccion-478" style="font-size:12px; color:rgba(255,255,255,0.35); margin-bottom:14px;">Inhala 4s · Sostén 7s · Exhala 8s</p>
+            <button class="btn-calma" onclick="iniciar478()">▶ Iniciar</button>
+            <button class="btn-sec" onclick="detener478()">⏹ Detener</button>
+            <p class="ciclos-txt" id="ciclos-478"></p>
+        </div>
+    </div>
+
+    <!-- ═══ JUEGO 2: SCAN CORPORAL ═══ -->
+    <div class="juego-wrap">
+        <div class="juego-box">
+            <h5 style="color:#50dcaa; margin-bottom:6px;">🧘 Escaneo corporal</h5>
+            <p style="font-size:13px; color:rgba(255,255,255,0.4); margin-bottom:16px;">Toca cada zona del cuerpo para recibir una instrucción de relajación consciente.</p>
+            <div class="scan-cuerpo" id="scan-cuerpo">
+                <div class="zona-card" onclick="toggleZona(this)">
+                    <span class="zona-icon">🧠</span>
+                    <div>
+                        <div class="zona-nombre">Cabeza y mente</div>
+                        <div class="zona-desc">Cuero cabelludo, frente, ojos</div>
+                        <div class="zona-instruccion">Cierra los ojos suavemente. Relaja los músculos de la frente — imagina que se vuelven pesados y cálidos. Deja que tus ojos reposen hacia abajo. Respira dos veces aquí.</div>
+                    </div>
+                </div>
+                <div class="zona-card" onclick="toggleZona(this)">
+                    <span class="zona-icon">😶</span>
+                    <div>
+                        <div class="zona-nombre">Mandíbula y cuello</div>
+                        <div class="zona-desc">Donde guardamos mucha tensión</div>
+                        <div class="zona-instruccion">Abre la boca ligeramente y ciérrala sin apretar. Rota el cuello despacio hacia un lado y el otro. Siente el peso de tu cabeza sobre los hombros. Suspira suavemente.</div>
+                    </div>
+                </div>
+                <div class="zona-card" onclick="toggleZona(this)">
+                    <span class="zona-icon">🫁</span>
+                    <div>
+                        <div class="zona-nombre">Pecho y respiración</div>
+                        <div class="zona-desc">El centro de tu calma</div>
+                        <div class="zona-instruccion">Pon una mano en el pecho. Siente su movimiento. Inhala llenando primero el vientre, luego el pecho. Exhala lentamente. Repite 3 veces sintiendo la expansión y la calma.</div>
+                    </div>
+                </div>
+                <div class="zona-card" onclick="toggleZona(this)">
+                    <span class="zona-icon">🙌</span>
+                    <div>
+                        <div class="zona-nombre">Manos y brazos</div>
+                        <div class="zona-desc">Donde cargamos el esfuerzo del día</div>
+                        <div class="zona-instruccion">Aprieta los puños con fuerza por 5 segundos. Suéltalos completamente. Siente la diferencia — esa relajación es la calma que buscas. Agita los dedos suavemente.</div>
+                    </div>
+                </div>
+                <div class="zona-card" onclick="toggleZona(this)">
+                    <span class="zona-icon">🦵</span>
+                    <div>
+                        <div class="zona-nombre">Piernas y pies</div>
+                        <div class="zona-desc">Tu conexión con la tierra</div>
+                        <div class="zona-instruccion">Siente el peso de tus piernas sobre la silla o el suelo. Aprieta los dedos de los pies, sostén 3 segundos y suelta. Imagina que una luz cálida sube desde los pies hasta las rodillas.</div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-calma" style="margin-top:12px;" onclick="resetScan()">🔄 Reiniciar escaneo</button>
+        </div>
+    </div>
+
+    <!-- ═══ JUEGO 3: NATURALEZA SONORA ═══ -->
+    <div class="juego-wrap">
+        <div class="naturaleza-box">
+            <h5 style="color:#50dcaa; margin-bottom:6px;">🌿 Temporizador de calma</h5>
+            <p style="font-size:13px; color:rgba(255,255,255,0.4); margin-bottom:14px;">Elige una escena mental y establece tu tiempo de paz. Cierra los ojos e imagina.</p>
+            <div class="sonido-grid">
+                <button class="sonido-btn" onclick="elegirEscena(this, 'bosque')"><span class="s-icon">🌲</span>Bosque</button>
+                <button class="sonido-btn" onclick="elegirEscena(this, 'playa')"><span class="s-icon">🌊</span>Playa</button>
+                <button class="sonido-btn" onclick="elegirEscena(this, 'lluvia')"><span class="s-icon">🌧️</span>Lluvia</button>
+                <button class="sonido-btn" onclick="elegirEscena(this, 'rio')"><span class="s-icon">🏞️</span>Río</button>
+                <button class="sonido-btn" onclick="elegirEscena(this, 'noche')"><span class="s-icon">🌙</span>Noche</button>
+                <button class="sonido-btn" onclick="elegirEscena(this, 'montaña')"><span class="s-icon">⛰️</span>Montaña</button>
+            </div>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:12px;">
+                <button class="btn-sec" onclick="ajustarTiempo(-60)">−1 min</button>
+                <span style="font-size:13px; color:rgba(255,255,255,0.4); padding: 10px 4px;" id="tiempo-label">5 min</span>
+                <button class="btn-sec" onclick="ajustarTiempo(60)">+1 min</button>
+            </div>
+            <div class="temporizador-txt" id="timer-display">5:00</div>
+            <div class="temporizador-label" id="timer-escena">Elige una escena para comenzar</div>
+            <div style="margin-top:14px;">
+                <button class="btn-calma" onclick="iniciarTimer()">▶ Comenzar</button>
+                <button class="btn-sec" onclick="detenerTimer()">⏹ Parar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ MEDIDOR ═══ -->
+    <div class="contador-wrap">
+        <div class="contador-box">
+            <h5 style="color:#50dcaa; margin-bottom:6px;">📊 ¿Qué tan calmado/a te sientes?</h5>
+            <p style="font-size:13px; color:rgba(255,255,255,0.4);">Desliza para medir tu nivel de paz ahora mismo</p>
+            <input type="range" class="intensidad-slider" id="slider-intens" min="1" max="10" value="7" oninput="actualizarIntensidad(this.value)">
+            <div class="valor-intensidad" id="valor-intens">7</div>
+            <div class="mensaje-intensidad" id="msg-intens">Calma profunda — un regalo precioso. Cuídala. 🌿</div>
+        </div>
+    </div>
+
+    <!-- ═══ SECCIÓN 4: VIDEOS ═══ -->
+    <div class="separador"></div>
+    <h2 class="seccion-titulo">🎬 Videos para mantener la calma</h2>
+    <p class="seccion-subtitulo">Meditaciones, naturaleza y ciencia del bienestar</p>
+
+    <div class="videos-grid">
+        <div class="video-card">
+            <div class="video-thumb">
+                <iframe src="https://www.youtube.com/embed/2OfsPSL8dw0?si=v-WaDGzJrB77NVwn" title="Meditación guiada para la calma" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div class="video-info">
+                <span class="video-tag">Meditación</span>
+                <h5>Meditación guiada para la calma interior</h5>
+                <p>10 minutos de mindfulness para profundizar el estado de paz</p>
+            </div>
+        </div>
+
+        <div class="video-card">
+            <div class="video-thumb">
+                <iframe src="https://www.youtube.com/embed/_GTkDRvN9b0?si=CFvU-ilkBz71IIyt" title="Naturaleza relajante" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div class="video-info">
+                <span class="video-tag">Naturaleza</span>
+                <h5>Sonidos del bosque — paz natural</h5>
+                <p>Paisaje sonoro de naturaleza para mantener y prolongar la calma</p>
+            </div>
+        </div>
+
+        <div class="video-card">
+            <div class="video-thumb">
+                <iframe src="https://www.youtube.com/embed/5xOGYn0KvnU?si=fzDve-MnNNPEheKV" title="Ciencia de la calma" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div class="video-info">
+                <span class="video-tag">Ciencia</span>
+                <h5>La neurociencia de la calma</h5>
+                <p>Qué pasa en el cerebro cuando logramos la serenidad y cómo mantenerla</p>
+            </div>
+        </div>
+    </div>
+
+    <div style="max-width:680px; margin: 0 auto 50px;" class="text-center">
+        <a href="emociones.html" class="btn-volver">Volver al inicio</a>
+    </div>
+</div>
+
+<script>
+// ─── NAV ───
+const nombre = localStorage.getItem("usuario");
+if (!nombre) window.location.href = "index.html";
+document.getElementById("nombre-nav").textContent = "👤 " + nombre;
+
+// ─── RESPIRACIÓN ORIGINAL ───
+const txt = document.getElementById("txt-resp");
+let inhalaOrig = true;
+setInterval(() => {
+    txt.textContent = inhalaOrig ? "Inhala..." : "Exhala...";
+    inhalaOrig = !inhalaOrig;
+}, 4000);
+
+// ─── ACTIVIDADES ───
+function toggleActividad(el) {
+    const estaba = el.classList.contains('abierta');
+    document.querySelectorAll('.actividad-card').forEach(c => c.classList.remove('abierta'));
+    if (!estaba) el.classList.add('abierta');
+}
+
+// ─── RESPIRACIÓN 4-7-8 ───
+const fases478 = [
+    { texto: 'Inhala...', dur: 4000, escala: 1.35 },
+    { texto: 'Sostén...', dur: 7000, escala: 1.35 },
+    { texto: 'Exhala...', dur: 8000, escala: 1.0 }
+];
+let faseIdx478 = 0, animFrame478 = null, ciclos478 = 0, start478 = 0;
+
+function iniciar478() {
+    detener478();
+    ciclos478 = 0; faseIdx478 = 0;
+    correrFase478();
+}
+function correrFase478() {
+    const fase = fases478[faseIdx478];
+    document.getElementById('circulo-grande').textContent = fase.texto;
+    document.getElementById('instruccion-478').textContent = fase.texto;
+    start478 = performance.now();
+    function animar(now) {
+        const pct = Math.min((now - start478) / fase.dur, 1);
+        document.getElementById('barra-478').style.width = (pct * 100) + '%';
+        const sc = faseIdx478 === 0 ? 1 + 0.35 * pct : faseIdx478 === 1 ? 1.35 : 1.35 - 0.35 * pct;
+        document.getElementById('circulo-grande').style.transform = `scale(${sc})`;
+        if (pct < 1) { animFrame478 = requestAnimationFrame(animar); }
+        else {
+            faseIdx478 = (faseIdx478 + 1) % 3;
+            if (faseIdx478 === 0) { ciclos478++; document.getElementById('ciclos-478').textContent = `✅ Ciclos: ${ciclos478}`; }
+            correrFase478();
+        }
+    }
+    animFrame478 = requestAnimationFrame(animar);
+}
+function detener478() {
+    if (animFrame478) cancelAnimationFrame(animFrame478);
+    animFrame478 = null;
+    document.getElementById('circulo-grande').textContent = 'Presiona inicio';
+    document.getElementById('circulo-grande').style.transform = 'scale(1)';
+    document.getElementById('barra-478').style.width = '0%';
+    document.getElementById('instruccion-478').textContent = 'Inhala 4s · Sostén 7s · Exhala 8s';
+}
+
+// ─── SCAN CORPORAL ───
+function toggleZona(el) {
+    const estaba = el.classList.contains('activa');
+    document.querySelectorAll('.zona-card').forEach(z => z.classList.remove('activa'));
+    if (!estaba) el.classList.add('activa');
+}
+function resetScan() {
+    document.querySelectorAll('.zona-card').forEach(z => z.classList.remove('activa'));
+}
+
+// ─── TEMPORIZADOR ───
+let timerSeg = 300, timerInterval = null, escenaActual = '';
+const escenas = {
+    bosque: '🌲 Imagina un bosque sereno. Árboles altos, luz filtrada, silencio suave.',
+    playa: '🌊 Visualiza una playa tranquila. Olas suaves, arena cálida, horizonte infinito.',
+    lluvia: '🌧️ Escucha la lluvia en tu mente. Gotas sobre el techo, el olor a tierra mojada.',
+    rio: '🏞️ Siente el río cerca. Agua cristalina fluyendo, piedras suaves, frescura natural.',
+    noche: '🌙 Noche estrellada y silenciosa. Brisa fresca, cielo abierto, paz profunda.',
+    montaña: '⛰️ Cima de montaña. Aire puro, vista amplia, silencio absoluto y libertad.'
+};
+
+function elegirEscena(btn, tipo) {
+    document.querySelectorAll('.sonido-btn').forEach(b => b.classList.remove('activo'));
+    btn.classList.add('activo');
+    escenaActual = tipo;
+    document.getElementById('timer-escena').textContent = escenas[tipo];
+}
+function ajustarTiempo(delta) {
+    if (timerInterval) return;
+    timerSeg = Math.max(60, Math.min(1800, timerSeg + delta));
+    actualizarDisplay();
+    document.getElementById('tiempo-label').textContent = Math.floor(timerSeg / 60) + ' min';
+}
+function actualizarDisplay() {
+    const m = Math.floor(timerSeg / 60);
+    const s = timerSeg % 60;
+    document.getElementById('timer-display').textContent = m + ':' + String(s).padStart(2, '0');
+}
+function iniciarTimer() {
+    if (timerInterval) return;
+    if (!escenaActual) { document.getElementById('timer-escena').textContent = '🌿 Elige una escena primero.'; return; }
+    timerInterval = setInterval(() => {
+        timerSeg--;
+        actualizarDisplay();
+        if (timerSeg <= 0) {
+            clearInterval(timerInterval); timerInterval = null;
+            document.getElementById('timer-display').textContent = '✅ ¡Completo!';
+            document.getElementById('timer-escena').textContent = 'Tu tiempo de calma ha terminado. Lleva esta paz contigo. 🌿';
+        }
+    }, 1000);
+}
+function detenerTimer() {
+    clearInterval(timerInterval); timerInterval = null;
+}
+
+// ─── MEDIDOR ───
+const msgsCalma = {
+    1: "Apenas tranquilo/a — algo de tensión persiste. Respira despacio.",
+    2: "Calma incipiente — el cuerpo empieza a soltar. Bien.",
+    3: "Algo de paz — va mejorando. Sigue con la respiración.",
+    4: "Calma moderada — tu mente está más serena.",
+    5: "Equilibrio — ni tenso/a ni completamente en paz. Disfruta.",
+    6: "Bastante en calma — el cuerpo y la mente se alinean.",
+    7: "Calma profunda — un regalo precioso. Cuídala. 🌿",
+    8: "Muy en paz — aprovecha este estado para crear o reflexionar.",
+    9: "Serenidad real — tu sistema nervioso está descansando.",
+    10: "Paz absoluta — guarda este momento en tu memoria. 🌊✨"
+};
+function actualizarIntensidad(val) {
+    document.getElementById('valor-intens').textContent = val;
+    document.getElementById('msg-intens').textContent = msgsCalma[val];
+}
+
+// ─── TIP FLOTANTE ───
+setTimeout(() => {
+    const t = document.getElementById('tip-flotante');
+    t.classList.add('visible');
+    setTimeout(() => t.classList.remove('visible'), 4500);
+}, 5000);
+</script>
+
+</body>
+</html>

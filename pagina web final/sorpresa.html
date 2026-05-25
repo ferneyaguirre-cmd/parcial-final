@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorpresa</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(270deg, #1a2a0d, #0d2233, #1e3a00, #003344);
+    background-size: 800% 800%;
+    animation: fondoFluido 16s ease infinite;
+    color: white;
+    overflow-x: hidden;
+}
+@keyframes fondoFluido {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.estrella {
+    position: fixed;
+    color: #ffe066;
+    font-size: 20px;
+    pointer-events: none;
+    animation: destello linear infinite;
+    opacity: 0;
+    z-index: 0;
+}
+@keyframes destello {
+    0%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.3) rotate(180deg); }
+}
+
+.navbar {
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.emoji-principal {
+    font-size: 120px;
+    display: block;
+    animation: saltar 0.6s ease infinite alternate;
+    filter: drop-shadow(0 0 30px rgba(255, 220, 0, 0.7));
+}
+@keyframes saltar {
+    0% { transform: translateY(0) scale(1); }
+    100% { transform: translateY(-16px) scale(1.08); }
+}
+
+.tarjeta {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255, 210, 0, 0.3);
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 680px;
+    margin: 0 auto;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 40px rgba(255, 200, 0, 0.15);
+}
+
+.consejo {
+    background: rgba(255, 210, 0, 0.08);
+    border-left: 4px solid #ffd000;
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px;
+    margin: 10px 0;
+    font-size: 15px;
+    transition: background 0.3s;
+}
+.consejo:hover { background: rgba(255, 210, 0, 0.18); }
+
+/* ─── SEPARADOR ─── */
+.separador {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, #7a6000, #ffd000);
+    border-radius: 2px;
+    margin: 0 auto 30px;
+}
+
+.seccion-titulo {
+    font-family: 'Syne', sans-serif;
+    color: #ffd000;
+    font-size: 1.6rem;
+    text-align: center;
+    margin-bottom: 8px;
+}
+.seccion-subtitulo {
+    text-align: center;
+    color: rgba(255,255,255,0.4);
+    font-size: 13px;
+    margin-bottom: 24px;
+}
+
+/* ─── ACTIVIDADES ─── */
+.actividades-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    max-width: 680px;
+    margin: 0 auto 40px;
+}
+.actividad-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,210,0,0.2);
+    border-radius: 18px;
+    padding: 22px 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(6px);
+    position: relative;
+    overflow: hidden;
+}
+.actividad-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,210,0,0.08), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: 18px;
+}
+.actividad-card:hover::before { opacity: 1; }
+.actividad-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,210,0,0.5);
+    box-shadow: 0 8px 30px rgba(255,210,0,0.15);
+}
+.actividad-icon { font-size: 40px; display: block; margin-bottom: 10px; }
+.actividad-card h5 { font-size: 14px; font-weight: 600; margin: 0 0 6px; color: #fff; }
+.actividad-card p { font-size: 12px; color: rgba(255,255,255,0.5); margin: 0; line-height: 1.4; }
+.actividad-detalle {
+    display: none;
+    background: rgba(255,210,0,0.08);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #ffe680;
+    text-align: left;
+}
+.actividad-card.abierta .actividad-detalle { display: block; }
+
+/* ─── JUEGO MEMORIA ─── */
+.juego-wrap { max-width: 680px; margin: 0 auto 40px; }
+.juego-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,210,0,0.2);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+}
+.btn-juego {
+    background: linear-gradient(135deg, #7a6000, #ffd000);
+    border: none;
+    border-radius: 30px;
+    padding: 10px 28px;
+    color: #1a1a00;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin: 6px;
+    font-family: 'DM Sans', sans-serif;
+}
+.btn-juego:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(255,210,0,0.4);
+}
+.btn-secundario {
+    background: rgba(255,210,0,0.1);
+    border: 1px solid rgba(255,210,0,0.3);
+    border-radius: 30px;
+    padding: 10px 28px;
+    color: #ffd000;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 6px;
+    font-family: 'DM Sans', sans-serif;
+}
+.btn-secundario:hover { background: rgba(255,210,0,0.2); }
+
+/* Memoria cartas */
+.memoria-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 340px;
+    margin: 16px auto;
+}
+.carta-mem {
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
+    background: rgba(255,210,0,0.12);
+    border: 2px solid rgba(255,210,0,0.25);
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    user-select: none;
+    perspective: 200px;
+}
+.carta-mem.volteada, .carta-mem.encontrada {
+    background: rgba(255,210,0,0.2);
+    border-color: #ffd000;
+    transform: rotateY(0deg);
+}
+.carta-mem.encontrada {
+    background: rgba(255,210,0,0.35);
+    cursor: default;
+    animation: brillar 0.4s ease;
+}
+.carta-mem .cara-dorso { display: block; }
+.carta-mem .cara-frente { display: none; }
+.carta-mem.volteada .cara-dorso,
+.carta-mem.encontrada .cara-dorso { display: none; }
+.carta-mem.volteada .cara-frente,
+.carta-mem.encontrada .cara-frente { display: block; }
+@keyframes brillar {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); box-shadow: 0 0 20px rgba(255,210,0,0.6); }
+    100% { transform: scale(1); }
+}
+.mem-score {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 10px;
+}
+
+/* ─── JUEGO ADIVINA ─── */
+.adivina-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,210,0,0.2);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+}
+.caja-sorpresa {
+    font-size: 80px;
+    display: block;
+    margin: 0 auto 10px;
+    cursor: pointer;
+    transition: transform 0.15s;
+    animation: temblar 1.8s ease-in-out infinite;
+    user-select: none;
+    line-height: 1;
+}
+@keyframes temblar {
+    0%, 100% { transform: rotate(-2deg) scale(1); }
+    25% { transform: rotate(2deg) scale(1.04); }
+    50% { transform: rotate(-1deg) scale(1); }
+    75% { transform: rotate(3deg) scale(1.02); }
+}
+.caja-sorpresa:hover { transform: scale(1.12) rotate(5deg) !important; }
+.revelacion-txt {
+    font-size: 22px;
+    font-family: 'Syne', sans-serif;
+    color: #ffd000;
+    min-height: 36px;
+    margin: 8px 0;
+    transition: all 0.3s;
+}
+.revelacion-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    min-height: 30px;
+}
+.contador-abre {
+    font-size: 12px;
+    color: rgba(255,255,255,0.3);
+    margin-top: 12px;
+}
+
+/* ─── JUEGO REACCIÓN ─── */
+.reaccion-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,210,0,0.2);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+}
+.semaforo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 3px solid rgba(255,255,255,0.15);
+    margin: 16px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    transition: background 0.2s, box-shadow 0.2s;
+}
+.semaforo.listo {
+    background: rgba(255,210,0,0.3);
+    box-shadow: 0 0 30px rgba(255,210,0,0.5);
+    animation: pulso 0.4s ease infinite alternate;
+}
+@keyframes pulso {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+}
+.tiempo-reaccion { font-size: 36px; font-family: 'Syne', sans-serif; color: #ffd000; }
+.ranking-txt { font-size: 13px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+
+/* ─── MEDIDOR ─── */
+.contador-wrap { max-width: 680px; margin: 0 auto 40px; }
+.contador-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,210,0,0.2);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+}
+.intensidad-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 20px;
+    background: linear-gradient(90deg, rgba(255,210,0,0.2), rgba(255,210,0,0.8));
+    outline: none;
+    margin: 16px 0;
+    cursor: pointer;
+}
+.intensidad-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffd000;
+    box-shadow: 0 0 10px rgba(255,210,0,0.6);
+    cursor: pointer;
+}
+.valor-intensidad {
+    font-size: 48px;
+    font-family: 'Syne', sans-serif;
+    color: #ffd000;
+    line-height: 1;
+}
+.mensaje-intensidad { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 6px; }
+
+/* ─── VIDEOS ─── */
+.videos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    max-width: 680px;
+    margin: 0 auto 40px;
+}
+.video-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,210,0,0.2);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: all 0.3s;
+}
+.video-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,210,0,0.5);
+    box-shadow: 0 8px 30px rgba(255,210,0,0.15);
+}
+.video-thumb {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    background: #001a00;
+    overflow: hidden;
+}
+.video-thumb iframe {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border: none;
+}
+.video-info { padding: 14px 16px; }
+.video-info h5 { font-size: 13px; font-weight: 600; margin: 0 0 4px; color: #fff; line-height: 1.4; }
+.video-info p { font-size: 12px; color: rgba(255,255,255,0.45); margin: 0; }
+.video-tag {
+    display: inline-block;
+    background: rgba(255,210,0,0.2);
+    color: #ffd000;
+    border-radius: 20px;
+    font-size: 11px;
+    padding: 2px 10px;
+    margin-bottom: 6px;
+}
+
+/* ─── AFIRMACIONES ─── */
+.afirmacion {
+    background: rgba(255,210,0,0.06);
+    border: 1px solid rgba(255,210,0,0.2);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 8px 0;
+    font-size: 14px;
+    color: #ffe680;
+    cursor: pointer;
+    transition: all 0.3s;
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+    display: block;
+}
+.afirmacion:hover { background: rgba(255,210,0,0.15); transform: scale(1.02); }
+
+.btn-volver {
+    background: linear-gradient(135deg, #7a6000, #ffd000);
+    border: none;
+    border-radius: 30px;
+    padding: 12px 32px;
+    color: #1a1a00;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    display: inline-block;
+}
+.btn-volver:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(255, 210, 0, 0.6);
+    color: #1a1a00;
+}
+
+h2 { color: #ffd000; font-family: 'Syne', sans-serif; }
+
+.tip-flotante {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: rgba(10,20,0,0.95);
+    border: 1px solid rgba(255,210,0,0.4);
+    border-radius: 16px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #ffe680;
+    max-width: 260px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+    pointer-events: none;
+}
+.tip-flotante.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="tip-flotante" id="tip-flotante">✨ ¡Lo inesperado también puede ser un regalo!</div>
+
+<!-- Estrellas -->
+<script>
+const simbolos = ['✨','⭐','💫','🌟','★'];
+for (let i = 0; i < 20; i++) {
+    const e = document.createElement('div');
+    e.classList.add('estrella');
+    e.textContent = simbolos[Math.floor(Math.random() * simbolos.length)];
+    e.style.left = Math.random() * 100 + 'vw';
+    e.style.top = Math.random() * 100 + 'vh';
+    e.style.animationDuration = (1.5 + Math.random() * 3) + 's';
+    e.style.animationDelay = (Math.random() * 4) + 's';
+    document.body.appendChild(e);
+}
+</script>
+
+<nav class="navbar navbar-dark px-3">
+    <a class="navbar-brand" href="emociones.html">← Emociones</a>
+    <span class="ms-auto" id="nombre-nav"></span>
+</nav>
+
+<div class="text-center mt-5 px-3">
+    <span class="emoji-principal">😲</span>
+    <h1 class="mt-3 mb-1">Sientes <span style="color:#ffd000">Sorpresa</span></h1>
+    <p class="text-white-50 mb-4">¡Algo inesperado ha pasado! La sorpresa te recuerda que la vida puede asombrarte.</p>
+
+    <!-- ═══ SECCIÓN 1: CONSEJOS ═══ -->
+    <div class="tarjeta mb-5">
+        <h2 class="mb-3">¿Qué puedes hacer?</h2>
+        <div class="consejo">⏸️ <strong>Date un momento</strong> — procesar lo inesperado toma tiempo. No reacciones de inmediato.</div>
+        <div class="consejo">🔍 <strong>Explora la situación</strong> — ¿es una sorpresa positiva o negativa? Entiéndela mejor.</div>
+        <div class="consejo">💬 <strong>Comparte lo que sientes</strong> — las sorpresas son más ricas cuando se comparten.</div>
+        <div class="consejo">🌱 <strong>Abraza lo inesperado</strong> — las mejores historias empiezan con algo que nadie vio venir.</div>
+        <div class="mt-4 p-3 rounded" style="background:rgba(255,210,0,0.07); border:1px solid rgba(255,210,0,0.2);">
+            <p class="mb-0" style="font-size:14px; color:#ccc;">
+                ✨ La sorpresa activa tu curiosidad y te mantiene presente. ¡Aprovéchala!
+            </p>
+        </div>
+    </div>
+
+    <!-- ═══ AFIRMACIONES ═══ -->
+    <div style="max-width:680px; margin:0 auto 40px;" class="text-start">
+        <p class="text-center text-white-50 mb-2" style="font-size:13px;">Toca una afirmación para guardarla 👇</p>
+        <div class="afirmacion" onclick="this.style.background='rgba(255,210,0,0.25)'; this.style.color='white';">
+            ⭐ "Lo inesperado me abre puertas que yo no habría buscado."
+        </div>
+        <div class="afirmacion" onclick="this.style.background='rgba(255,210,0,0.25)'; this.style.color='white';">
+            💫 "Puedo adaptarme. Soy capaz de manejar lo nuevo."
+        </div>
+        <div class="afirmacion" onclick="this.style.background='rgba(255,210,0,0.25)'; this.style.color='white';">
+            🌟 "La vida me sorprende porque todavía tiene mucho por darme."
+        </div>
+    </div>
+
+    <!-- ═══ SECCIÓN 2: ACTIVIDADES ═══ -->
+    <div class="separador"></div>
+    <h2 class="seccion-titulo">🎯 Actividades para ti</h2>
+    <p class="seccion-subtitulo">Toca cada tarjeta para descubrir cómo hacerla</p>
+
+    <div class="actividades-grid">
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">📸</span>
+            <h5>Captura el momento</h5>
+            <p>Registra lo que te sorprendió</p>
+            <div class="actividad-detalle">
+                Toma una foto, escribe una nota o graba un audio de 30 segundos describiendo exactamente qué pasó y cómo te sentiste. Las sorpresas se olvidan rápido — guárdala.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">🗺️</span>
+            <h5>Explora la novedad</h5>
+            <p>Sal de la ruta habitual hoy</p>
+            <div class="actividad-detalle">
+                Cambia algo pequeño en tu rutina: toma un camino distinto, prueba un alimento nuevo o habla con alguien diferente. Entrena tu mente para abrazar lo inesperado.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">📝</span>
+            <h5>Diario de sorpresas</h5>
+            <p>Anota 3 sorpresas de tu semana</p>
+            <div class="actividad-detalle">
+                Escribe: <em>"Esta semana me sorprendió que..."</em> tres veces. Pueden ser cosas grandes o pequeñas. Hacerlo cada semana entrena la gratitud y la atención plena.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">🎁</span>
+            <h5>Sorprende a alguien</h5>
+            <p>Devuelve la energía que sientes</p>
+            <div class="actividad-detalle">
+                Hazle una sorpresa pequeña a alguien: un mensaje inesperado, un detalle sin razón, una llamada que no esperaba. Sorprender también recarga tu propia energía.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">🧩</span>
+            <h5>Explora el "¿y ahora qué?"</h5>
+            <p>Convierte la sorpresa en plan</p>
+            <div class="actividad-detalle">
+                Pregúntate: <em>"¿Qué posibilidades abre esta sorpresa?"</em> Escribe 3 opciones. Incluso las sorpresas difíciles tienen una puerta escondida. Búscala.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">🎭</span>
+            <h5>Actúa tu reacción</h5>
+            <p>Dale salida física a la emoción</p>
+            <div class="actividad-detalle">
+                Frente al espejo, exagera tu cara de sorpresa. Luego transfórmala en una cara de curiosidad, y luego de emoción. El cuerpo influye en cómo procesamos las emociones.
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ JUEGO 1: CAJA SORPRESA ═══ -->
+    <div class="separador"></div>
+    <h2 class="seccion-titulo">🎮 Juegos interactivos</h2>
+    <p class="seccion-subtitulo">Pequeñas experiencias para explorar la sorpresa</p>
+
+    <div class="juego-wrap">
+        <div class="adivina-box">
+            <h5 style="color:#ffd000; margin-bottom:6px;">🎁 La caja de las sorpresas</h5>
+            <p style="font-size:13px; color:rgba(255,255,255,0.45); margin-bottom:14px;">Toca la caja para descubrir un mensaje inesperado</p>
+            <span class="caja-sorpresa" id="caja-emoji" onclick="abrirCaja()">🎁</span>
+            <div class="revelacion-txt" id="revelacion-txt"></div>
+            <div class="revelacion-desc" id="revelacion-desc"></div>
+            <div class="contador-abre" id="contador-abre"></div>
+            <br>
+            <button class="btn-juego" onclick="abrirCaja()">🎲 Abrir caja</button>
+            <button class="btn-secundario" onclick="resetCaja()">🔄 Reiniciar</button>
+        </div>
+    </div>
+
+    <!-- ═══ JUEGO 2: MEMORIA ═══ -->
+    <div class="juego-wrap">
+        <div class="juego-box">
+            <h5 style="color:#ffd000; margin-bottom:6px;">🃏 Memoria de la sorpresa</h5>
+            <p style="font-size:13px; color:rgba(255,255,255,0.45); margin-bottom:6px;">Encuentra los pares de emojis. ¡Entrena tu mente!</p>
+            <div class="memoria-grid" id="memoria-grid"></div>
+            <div class="mem-score" id="mem-score">Pares encontrados: 0 / 8</div>
+            <div style="margin-top:14px;">
+                <button class="btn-juego" onclick="iniciarMemoria()">▶ Nueva partida</button>
+            </div>
+            <div id="mem-victoria" style="display:none; color:#ffd000; font-size:15px; margin-top:12px;">🎉 ¡Lo lograste! La memoria también puede sorprenderte.</div>
+        </div>
+    </div>
+
+    <!-- ═══ JUEGO 3: TIEMPO DE REACCIÓN ═══ -->
+    <div class="juego-wrap">
+        <div class="reaccion-box">
+            <h5 style="color:#ffd000; margin-bottom:6px;">⚡ Tiempo de reacción</h5>
+            <p style="font-size:13px; color:rgba(255,255,255,0.45); margin-bottom:6px;">Espera la señal y ¡toca lo más rápido que puedas!</p>
+            <div class="semaforo" id="semaforo" onclick="reaccionar()">⏳</div>
+            <div class="tiempo-reaccion" id="tiempo-reaccion">—</div>
+            <div class="ranking-txt" id="ranking-txt">Presiona Iniciar para comenzar</div>
+            <div style="margin-top:14px;">
+                <button class="btn-juego" onclick="iniciarReaccion()">▶ Iniciar</button>
+                <button class="btn-secundario" onclick="resetReaccion()">🔄 Reiniciar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ MEDIDOR ═══ -->
+    <div class="contador-wrap">
+        <div class="contador-box">
+            <h5 style="color:#ffd000; margin-bottom:6px;">📊 ¿Qué tan sorprendido/a te sientes?</h5>
+            <p style="font-size:13px; color:rgba(255,255,255,0.5);">Mueve el control para medir tu emoción ahora mismo</p>
+            <input type="range" class="intensidad-slider" id="slider-intens" min="1" max="10" value="5" oninput="actualizarIntensidad(this.value)">
+            <div class="valor-intensidad" id="valor-intens">5</div>
+            <div class="mensaje-intensidad" id="msg-intens">Sorpresa moderada — procésala con calma.</div>
+        </div>
+    </div>
+
+    <!-- ═══ SECCIÓN 4: VIDEOS ═══ -->
+    <div class="separador"></div>
+    <h2 class="seccion-titulo">🎬 Videos sobre la sorpresa</h2>
+    <p class="seccion-subtitulo">Ciencia, mindfulness y curiosidad sobre lo inesperado</p>
+
+    <div class="videos-grid">
+        <div class="video-card">
+            <div class="video-thumb">
+                <iframe src="https://www.youtube.com/embed/1ALjJYBYhe8?si=IM9nsLK3NXKENia_" title="La ciencia de la sorpresa" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div class="video-info">
+                <span class="video-tag">Ciencia</span>
+                <h5>La ciencia detrás de la sorpresa</h5>
+                <p>Qué pasa en el cerebro cuando algo nos sorprende</p>
+            </div>
+        </div>
+
+        <div class="video-card">
+            <div class="video-thumb">
+                <iframe src="https://www.youtube.com/embed/1ja_ZWRHI-E?si=zPL_APXHXRHheW92" title="Abrazar lo inesperado" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div class="video-info">
+                <span class="video-tag">Mindfulness</span>
+                <h5>Abrazar lo inesperado</h5>
+                <p>Cómo convertir la sorpresa en oportunidad de crecimiento</p>
+            </div>
+        </div>
+
+        <div class="video-card">
+            <div class="video-thumb">
+                <iframe src="https://www.youtube.com/embed/4IgQeCPehMQ?si=H7h49Q6_1PvmpbRT" title="Curiosidad y asombro" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div class="video-info">
+                <span class="video-tag">Bienestar</span>
+                <h5>El poder del asombro y la curiosidad</h5>
+                <p>Por qué mantener viva la capacidad de sorprenderse nos hace más felices</p>
+            </div>
+        </div>
+    </div>
+
+    <div style="max-width:680px; margin: 0 auto 50px;" class="text-center">
+        <a href="emociones.html" class="btn-volver">Volver al inicio</a>
+    </div>
+</div>
+
+<script>
+// ─── NAV ───
+const nombre = localStorage.getItem("usuario");
+if (!nombre) window.location.href = "index.html";
+document.getElementById("nombre-nav").textContent = "👤 " + nombre;
+
+// ─── ACTIVIDADES ───
+function toggleActividad(el) {
+    const estaba = el.classList.contains('abierta');
+    document.querySelectorAll('.actividad-card').forEach(c => c.classList.remove('abierta'));
+    if (!estaba) el.classList.add('abierta');
+}
+
+// ─── CAJA SORPRESA ───
+const sorpresas = [
+    { emoji: '🌈', txt: '¡Eres capaz de más de lo que crees!', desc: 'La sorpresa es señal de que sigues creciendo.' },
+    { emoji: '🦋', txt: 'Los cambios inesperados traen transformación', desc: 'Como la mariposa: lo mejor viene después de lo incierto.' },
+    { emoji: '🌊', txt: 'Fluye con lo que llega', desc: 'No puedes controlar las olas, pero sí aprender a surfear.' },
+    { emoji: '🔑', txt: 'Cada sorpresa abre una puerta nueva', desc: 'Quizás justo la que necesitabas.' },
+    { emoji: '💡', txt: 'Tu mente acaba de activarse', desc: 'La sorpresa es el primer paso de toda gran idea.' },
+    { emoji: '🌸', txt: 'Lo inesperado también puede ser hermoso', desc: 'Dale tiempo — la historia aún no terminó.' },
+    { emoji: '🚀', txt: '¡Este es tu momento de despegar!', desc: 'Las sorpresas más grandes preceden a los grandes saltos.' },
+    { emoji: '🎯', txt: 'Confía en el proceso', desc: 'A veces el universo redirige para llevarte más lejos.' },
+];
+let cajasAbiertas = 0, sorpresaIdx = -1;
+
+function abrirCaja() {
+    cajasAbiertas++;
+    const nuevo = (sorpresaIdx + 1 + Math.floor(Math.random() * (sorpresas.length - 1))) % sorpresas.length;
+    sorpresaIdx = nuevo;
+    const s = sorpresas[sorpresaIdx];
+    document.getElementById('caja-emoji').textContent = s.emoji;
+    document.getElementById('revelacion-txt').textContent = s.txt;
+    document.getElementById('revelacion-desc').textContent = s.desc;
+    document.getElementById('contador-abre').textContent = `Abierta ${cajasAbiertas} vez${cajasAbiertas > 1 ? 'es' : ''}`;
+}
+function resetCaja() {
+    cajasAbiertas = 0; sorpresaIdx = -1;
+    document.getElementById('caja-emoji').textContent = '🎁';
+    document.getElementById('revelacion-txt').textContent = '';
+    document.getElementById('revelacion-desc').textContent = '';
+    document.getElementById('contador-abre').textContent = '';
+}
+
+// ─── MEMORIA ───
+const emojisMemoria = ['😲','🌟','💫','✨','🎁','🌈','🦋','🚀'];
+let cartasVoltear = [], paresEncontrados = 0, bloqueado = false;
+
+function iniciarMemoria() {
+    paresEncontrados = 0;
+    cartasVoltear = [];
+    bloqueado = false;
+    document.getElementById('mem-victoria').style.display = 'none';
+    document.getElementById('mem-score').textContent = 'Pares encontrados: 0 / 8';
+    const dobles = [...emojisMemoria, ...emojisMemoria].sort(() => Math.random() - 0.5);
+    const grid = document.getElementById('memoria-grid');
+    grid.innerHTML = '';
+    dobles.forEach((em, i) => {
+        const c = document.createElement('div');
+        c.classList.add('carta-mem');
+        c.dataset.emoji = em;
+        c.innerHTML = `<span class="cara-dorso">⭐</span><span class="cara-frente">${em}</span>`;
+        c.addEventListener('click', () => voltearCarta(c));
+        grid.appendChild(c);
+    });
+}
+
+function voltearCarta(carta) {
+    if (bloqueado || carta.classList.contains('volteada') || carta.classList.contains('encontrada')) return;
+    carta.classList.add('volteada');
+    cartasVoltear.push(carta);
+    if (cartasVoltear.length === 2) {
+        bloqueado = true;
+        setTimeout(() => {
+            const [a, b] = cartasVoltear;
+            if (a.dataset.emoji === b.dataset.emoji) {
+                a.classList.add('encontrada'); a.classList.remove('volteada');
+                b.classList.add('encontrada'); b.classList.remove('volteada');
+                paresEncontrados++;
+                document.getElementById('mem-score').textContent = `Pares encontrados: ${paresEncontrados} / 8`;
+                if (paresEncontrados === 8) document.getElementById('mem-victoria').style.display = 'block';
+            } else {
+                a.classList.remove('volteada');
+                b.classList.remove('volteada');
+            }
+            cartasVoltear = [];
+            bloqueado = false;
+        }, 900);
+    }
+}
+iniciarMemoria();
+
+// ─── TIEMPO DE REACCIÓN ───
+let reaccionTimeout = null, reaccionStart = null, reaccionActivo = false, esperando = false;
+const records = [];
+
+function iniciarReaccion() {
+    resetReaccion();
+    esperando = true;
+    document.getElementById('semaforo').textContent = '👀';
+    document.getElementById('semaforo').classList.remove('listo');
+    document.getElementById('tiempo-reaccion').textContent = '—';
+    document.getElementById('ranking-txt').textContent = 'Espera la señal...';
+    const delay = 1500 + Math.random() * 3500;
+    reaccionTimeout = setTimeout(() => {
+        document.getElementById('semaforo').textContent = '⚡';
+        document.getElementById('semaforo').classList.add('listo');
+        reaccionStart = performance.now();
+        reaccionActivo = true;
+    }, delay);
+}
+
+function reaccionar() {
+    if (!reaccionActivo && !esperando) return;
+    if (esperando && !reaccionActivo) {
+        clearTimeout(reaccionTimeout);
+        document.getElementById('semaforo').textContent = '😅';
+        document.getElementById('semaforo').classList.remove('listo');
+        document.getElementById('ranking-txt').textContent = '¡Demasiado pronto! Espera la señal.';
+        esperando = false; return;
+    }
+    if (!reaccionActivo) return;
+    const ms = Math.round(performance.now() - reaccionStart);
+    reaccionActivo = false; esperando = false;
+    records.push(ms);
+    document.getElementById('tiempo-reaccion').textContent = ms + ' ms';
+    document.getElementById('semaforo').textContent = '✅';
+    document.getElementById('semaforo').classList.remove('listo');
+    const mejor = Math.min(...records);
+    let calificacion = ms < 200 ? '🏆 ¡Increíble!' : ms < 300 ? '⚡ Muy rápido' : ms < 450 ? '👍 Bien' : '🐌 Puedes mejorar';
+    document.getElementById('ranking-txt').textContent = `${calificacion} | Mejor: ${mejor} ms (${records.length} intento${records.length>1?'s':''})`;
+}
+
+function resetReaccion() {
+    clearTimeout(reaccionTimeout);
+    reaccionActivo = false; esperando = false;
+    document.getElementById('semaforo').textContent = '⏳';
+    document.getElementById('semaforo').classList.remove('listo');
+    document.getElementById('tiempo-reaccion').textContent = '—';
+    document.getElementById('ranking-txt').textContent = 'Presiona Iniciar para comenzar';
+}
+
+// ─── MEDIDOR ───
+const msgsIntens = {
+    1:  "Casi nada — quizás fue solo un susto pequeño. 🌱",
+    2:  "Muy leve — algo llamó tu atención. Interesante.",
+    3:  "Leve — te descolocó un poco. Normal.",
+    4:  "Moderada — tu mente está procesando. Tómate un segundo.",
+    5:  "Sorpresa moderada — procésala con calma.",
+    6:  "Bastante sorprendido/a — respira y observa.",
+    7:  "Intensa — date espacio antes de reaccionar.",
+    8:  "Muy intensa — no tomes decisiones aún. Espera.",
+    9:  "Casi abrumador/a — habla con alguien de confianza.",
+    10: "Máxima sorpresa — está bien no saber qué hacer todavía. 💛"
+};
+function actualizarIntensidad(val) {
+    document.getElementById('valor-intens').textContent = val;
+    document.getElementById('msg-intens').textContent = msgsIntens[val];
+}
+
+// ─── TIP FLOTANTE ───
+setTimeout(() => {
+    const t = document.getElementById('tip-flotante');
+    t.classList.add('visible');
+    setTimeout(() => t.classList.remove('visible'), 4000);
+}, 5000);
+</script>
+
+</body>
+</html>

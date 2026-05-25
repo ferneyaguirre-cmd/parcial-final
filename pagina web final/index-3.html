@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Control de Emociones</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(270deg, #1a1a2e, #16213e, #0f3460, #533483);
+    background-size: 800% 800%;
+    animation: fondoFluido 20s ease infinite;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 32px;
+    padding: 20px;
+}
+@keyframes fondoFluido {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* ── TÍTULO SENTIU ── */
+.titulo-sentiu {
+    text-align: center;
+    position: relative;
+    user-select: none;
+}
+.titulo-sentiu .pre {
+    display: block;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 300;
+    font-size: 0.75rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 6px;
+    animation: fadeDown 1s ease both;
+}
+.titulo-sentiu .marca {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.2rem, 10vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(135deg, #f9c8e0 0%, #e87abf 25%, #b388f7 55%, #82cfff 80%, #f9c8e0 100%);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradienteTexto 5s ease infinite, fadeUp 1s ease both 0.2s;
+    filter: drop-shadow(0 0 28px rgba(179,136,247,0.55));
+}
+.titulo-sentiu .marca span {
+    font-style: italic;
+}
+.titulo-sentiu .subtitulo {
+    display: block;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 300;
+    font-size: 0.82rem;
+    letter-spacing: 0.25em;
+    color: rgba(255,255,255,0.45);
+    margin-top: 10px;
+    animation: fadeUp 1s ease both 0.5s;
+}
+.titulo-sentiu::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, #e87abf, #b388f7, #82cfff);
+    background-size: 300%;
+    border-radius: 2px;
+    margin: 14px auto 0;
+    animation: expandLine 1.2s ease both 0.7s, gradienteTexto 5s ease infinite;
+    transform-origin: center;
+}
+
+/* ── ANIMACIONES ── */
+@keyframes gradienteTexto {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes expandLine {
+    from { transform: scaleX(0); opacity: 0; }
+    to   { transform: scaleX(1); opacity: 1; }
+}
+
+/* ── CARD ── */
+.card {
+    width: min(320px, 94vw);
+    background: rgba(255,255,255,0.07) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.15) !important;
+    border-radius: 22px !important;
+    animation: fadeUp 1s ease both 0.4s;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.card h4 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    color: rgba(255,255,255,0.9) !important;
+    text-align: center;
+    letter-spacing: 0.05em;
+}
+.form-control {
+    background: rgba(255,255,255,0.1) !important;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    border-radius: 10px !important;
+    color: white !important;
+    font-family: 'Nunito', sans-serif;
+}
+.form-control::placeholder { color: rgba(255,255,255,0.4) !important; }
+.form-control:focus {
+    border-color: #b388f7 !important;
+    box-shadow: 0 0 0 3px rgba(179,136,247,0.2) !important;
+    background: rgba(255,255,255,0.15) !important;
+}
+.btn-primary {
+    background: linear-gradient(135deg, #e87abf, #b388f7, #82cfff) !important;
+    background-size: 200% !important;
+    border: none !important;
+    border-radius: 12px !important;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 20px rgba(179,136,247,0.4);
+    transition: background-position 0.5s, transform 0.15s, box-shadow 0.3s !important;
+}
+.btn-primary:hover {
+    background-position: right center !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(179,136,247,0.55) !important;
+}
+#mensaje {
+    font-size: 0.82rem;
+    color: #f9a8d4 !important;
+    text-align: center;
+    font-family: 'Nunito', sans-serif;
+}
+</style>
+</head>
+<body>
+
+<!-- TÍTULO SENTIU -->
+<div class="titulo-sentiu">
+    <span class="pre">bienvenid@ a</span>
+    <span class="marca">Senti<span>U</span></span>
+    <span class="subtitulo">Explora · Siente · Conecta</span>
+</div>
+
+<!-- CARD ORIGINAL -->
+<div class="card p-4">
+    <h4 class="mb-3">Registro</h4>
+    <input type="text" id="nombre" class="form-control mb-2" placeholder="Tu nombre">
+    <input type="number" id="edad" class="form-control mb-3" placeholder="Tu edad">
+    <button class="btn btn-primary w-100" onclick="verificar()">Entrar</button>
+    <p id="mensaje" class="mt-3"></p>
+</div>
+
+<script>
+function verificar() {
+    let nombre = document.getElementById("nombre").value;
+    let edad = document.getElementById("edad").value;
+    let mensaje = document.getElementById("mensaje");
+
+    if (nombre === "" || edad === "") {
+        mensaje.textContent = "✦ Completa todos los campos";
+        return;
+    }
+
+    if (edad < 18) {
+        mensaje.textContent = "✦ Acceso restringido para menores de edad";
+    } else {
+        localStorage.setItem("usuario", nombre);
+        window.location.href = "emociones.html";
+    }
+}
+</script>
+
+</body>
+</html>

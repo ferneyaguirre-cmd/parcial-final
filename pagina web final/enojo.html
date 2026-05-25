@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Enojo</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --rojo: #FF4444;
+    --naranja: #FF6B35;
+    --rojo-oscuro: #cc0000;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0; min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(270deg, #2a0d0d, #3d1a1a, #600f0f, #3e1a0d);
+    background-size: 800% 800%;
+    animation: fondoFluido 20s ease infinite;
+    color: white;
+}
+@keyframes fondoFluido {
+    0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%}
+}
+.navbar { background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); font-family: 'Fredoka One', cursive; }
+.hero { text-align: center; padding: 60px 20px 40px; }
+.emoji-hero { font-size: 100px; display: inline-block; animation: temblar 0.3s infinite alternate; }
+@keyframes temblar {
+    0%{transform:rotate(-4deg) scale(1)} 100%{transform:rotate(4deg) scale(1.08)}
+}
+.hero h1 { font-family: 'Fredoka One', cursive; font-size: 3rem; color: var(--rojo); text-shadow: 0 0 30px rgba(255,68,68,0.6); }
+.seccion { background: rgba(255,255,255,0.07); border-radius: 24px; padding: 30px; margin: 20px auto; max-width: 860px; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.1); }
+.seccion h2 { font-family: 'Fredoka One', cursive; color: var(--rojo); margin-bottom: 20px; font-size: 1.8rem; }
+.dato-card { background: rgba(255,255,255,0.1); border-radius: 16px; padding: 16px; margin-bottom: 12px; border-left: 4px solid var(--rojo); font-size: 0.97rem; line-height: 1.6; }
+.video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.video-grid iframe { width: 100%; height: 200px; border-radius: 14px; border: none; }
+
+/* MEMORIA */
+.memoria-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 380px; margin: auto; }
+.carta { width: 80px; height: 80px; border-radius: 12px; background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.2); font-size: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.3s, background 0.3s; user-select: none; }
+.carta:hover { transform: scale(1.08); }
+.carta.volteada { background: rgba(255,68,68,0.3); border-color: var(--rojo); }
+.carta.encontrada { background: rgba(107,203,119,0.3); border-color: #6BCB77; cursor: default; }
+#memoria-msg { text-align: center; margin-top: 14px; font-size: 1.1rem; font-weight: 700; color: var(--rojo); min-height: 28px; }
+
+/* PALABRAS */
+.palabras-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 16px; }
+.palabra-btn { padding: 10px 18px; border-radius: 50px; border: 2px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: white; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.2s; }
+.palabra-btn:hover { transform: scale(1.08); }
+.palabra-btn.correcta { background: rgba(107,203,119,0.4); border-color: #6BCB77; }
+.palabra-btn.incorrecta { background: rgba(77,150,255,0.4); border-color: #4D96FF; animation: shake 0.3s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+#palabras-puntaje { text-align: center; font-size: 1.1rem; font-weight: 700; color: var(--rojo); margin-top: 10px; }
+
+/* RESPIRACION */
+.respiracion-circulo {
+    width: 140px; height: 140px; border-radius: 50%;
+    background: radial-gradient(circle, #FF6B35, #FF4444);
+    margin: 20px auto;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-weight: 700; text-align: center;
+    box-shadow: 0 0 40px rgba(255,68,68,0.5);
+    transition: transform 4s ease, box-shadow 4s ease;
+    cursor: pointer;
+}
+.respiracion-circulo.inhala { transform: scale(1.5); box-shadow: 0 0 80px rgba(255,107,53,0.8); }
+.respiracion-circulo.exhala { transform: scale(1); box-shadow: 0 0 20px rgba(255,68,68,0.3); }
+#resp-instruccion { text-align: center; margin-top: 16px; font-size: 1.2rem; font-weight: 700; opacity: 0.85; min-height: 28px; }
+
+/* SOPA */
+.sopa-tabla { border-collapse: collapse; margin: auto; font-family: 'Fredoka One', cursive; font-size: 1.1rem; }
+.sopa-tabla td { width: 36px; height: 36px; text-align: center; vertical-align: middle; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; border-radius: 6px; transition: background 0.2s; user-select: none; }
+.sopa-tabla td:hover { background: rgba(255,68,68,0.2); }
+.sopa-tabla td.seleccionada { background: rgba(255,68,68,0.5); color: white; }
+.sopa-tabla td.encontrada-sopa { background: rgba(107,203,119,0.5); color: white; }
+.palabras-buscar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+.palabra-sopa { padding: 6px 14px; border-radius: 50px; background: rgba(255,255,255,0.1); font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; }
+.palabra-sopa.hallada { background: rgba(107,203,119,0.4); text-decoration: line-through; }
+
+/* HISTORIA */
+#historia-texto { width: 100%; min-height: 160px; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,68,68,0.4); border-radius: 16px; color: white; font-family: 'Nunito', sans-serif; font-size: 1rem; padding: 16px; resize: vertical; outline: none; transition: border 0.3s; }
+#historia-texto:focus { border-color: var(--rojo); }
+#historia-texto::placeholder { color: rgba(255,255,255,0.4); }
+.historia-card { background: rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 18px; margin-bottom: 12px; border-left: 4px solid var(--rojo); font-size: 0.95rem; line-height: 1.6; animation: aparecer 0.4s ease; }
+@keyframes aparecer { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.historia-autor { font-weight: 700; color: var(--rojo); margin-bottom: 6px; font-size: 0.9rem; }
+.btn-enojo { background: linear-gradient(135deg, var(--rojo), var(--naranja)); color: white; font-family: 'Fredoka One', cursive; font-size: 1rem; border: none; border-radius: 50px; padding: 10px 28px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 20px rgba(255,68,68,0.3); }
+.btn-enojo:hover { transform: scale(1.05); box-shadow: 0 6px 25px rgba(255,68,68,0.5); }
+</style>
+</head>
+<body>
+<nav class="navbar navbar-dark px-3">
+    <a class="navbar-brand" href="emociones.html">← Emociones</a>
+    <span class="ms-auto" id="nombre-nav"></span>
+</nav>
+
+
+<div class="hero">
+    <div class="emoji-hero">😠</div>
+    <h1>Estás sintiendo Enojo</h1>
+    <p style="font-size:1.1rem;opacity:0.85;max-width:500px;margin:auto;">
+        El enojo es una señal. Te dice que algo no está bien. Aprender a escucharlo sin explotar es una habilidad poderosa.
+    </p>
+</div>
+<script>
+    const nombre = localStorage.getItem("usuario");
+    if (!nombre) window.location.href = "index.html";
+    document.getElementById("nombre-nav").textContent = "👤 " + nombre;
+</script>
+<div class="container pb-5">
+
+<div class="seccion">
+    <h2>🧠 ¿Qué es el Enojo?</h2>
+    <div class="dato-card"><strong>Definición:</strong> El enojo es una respuesta emocional ante algo que percibimos como injusto, amenazante o frustrante. Es completamente normal y humano.</div>
+    <div class="dato-card"><strong>En el cuerpo:</strong> El enojo activa el sistema de "lucha o huida": aumenta la adrenalina, el corazón late más rápido, los músculos se tensan y la respiración se acelera. Tu cuerpo se prepara para defenderse.</div>
+    <div class="dato-card"><strong>¿Por qué es importante?</strong> El enojo nos motiva a poner límites, a defender lo que valoramos y a buscar justicia. El problema no es sentirlo, sino cómo lo expresamos.</div>
+    <div class="dato-card"><strong>Dato curioso:</strong> El enojo crónico puede dañar el corazón. Pero expresarlo de manera sana — hablando, haciendo ejercicio o escribiendo — reduce ese riesgo significativamente.</div>
+    <div class="dato-card"><strong>Cómo manejarlo:</strong> Respira profundo, cuenta hasta 10, aleja el cuerpo de la situación por un momento, escribe lo que sientes o haz ejercicio físico para liberar la tensión. 🔴</div>
+</div>
+
+<div class="seccion">
+    <h2>🎬 Videos sobre el Enojo</h2>
+    <div class="video-grid">
+        <iframe src="https://www.youtube.com/embed/f-6mjK0OUfo?si=vUxSBV7k-ldDGjCG" allowfullscreen title="Cómo controlar el enojo"></iframe>
+        <iframe src="https://www.youtube.com/embed/A1Uvlc64ymU?si=YEyqRkBPx7K4R7I2" allowfullscreen title="Música para calmar el enojo"></iframe>
+        <iframe src="https://www.youtube.com/embed/LAN95iIsuo0?si=SXEO2ECtoyr_3wFv" allowfullscreen title="Técnicas para manejar la ira"></iframe>
+    </div>
+</div>
+
+<!-- RESPIRACIÓN INTERACTIVA -->
+<div class="seccion">
+    <h2>🫁 Ejercicio de Respiración</h2>
+    <p style="opacity:0.8;text-align:center;">Cuando el enojo sube, la respiración baja la temperatura. Haz clic en el círculo para comenzar.</p>
+    <div class="respiracion-circulo" id="resp-circulo" onclick="iniciarRespiracion()">
+        Toca para<br>respirar
+    </div>
+    <div id="resp-instruccion"></div>
+    <div class="text-center mt-3"><button class="btn-enojo" onclick="detenerRespiracion()">⏹ Detener</button></div>
+</div>
+
+<div class="seccion">
+    <h2>🃏 Juego: Memoria de Calma</h2>
+    <p style="opacity:0.8;text-align:center;">Encuentra los pares mientras practicas concentración.</p>
+    <div class="memoria-grid" id="memoria-grid"></div>
+    <div id="memoria-msg"></div>
+    <div class="text-center mt-3"><button class="btn-enojo" onclick="iniciarMemoria()">🔄 Reiniciar</button></div>
+</div>
+
+<div class="seccion">
+    <h2>✨ Juego: ¿Cuáles expresan enojo?</h2>
+    <p style="opacity:0.8;text-align:center;">Selecciona solo las palabras relacionadas con el <strong>enojo</strong>.</p>
+    <div class="palabras-grid" id="palabras-grid"></div>
+    <div id="palabras-puntaje">Puntaje: 0</div>
+    <div class="text-center mt-3"><button class="btn-enojo" onclick="iniciarPalabras()">🔄 Reiniciar</button></div>
+</div>
+
+<div class="seccion">
+    <h2>🔤 Sopa de Letras</h2>
+    <p style="opacity:0.8;text-align:center;">Encuentra las palabras. Haz clic en la primera y última letra.</p>
+    <div style="overflow-x:auto;"><table class="sopa-tabla" id="sopa-tabla"></table></div>
+    <div class="palabras-buscar" id="palabras-buscar"></div>
+    <div id="sopa-msg" style="text-align:center;margin-top:14px;font-weight:700;color:#FF4444;min-height:24px;"></div>
+    <div class="text-center mt-3"><button class="btn-enojo" onclick="iniciarSopa()">🔄 Reiniciar</button></div>
+</div>
+
+<div class="seccion">
+    <h2>📖 Comparte tu Historia de Enojo</h2>
+    <p style="opacity:0.8;">¿Cómo manejaste tu enojo? Compartir tu experiencia puede ayudar a otros.</p>
+    <textarea id="historia-texto" placeholder="¿Qué te hizo enojar? ¿Cómo reaccionaste? ¿Qué harías diferente?"></textarea>
+    <div class="text-center mt-3"><button class="btn-enojo" onclick="publicarHistoria()">🔴 Publicar mi historia</button></div>
+    <div class="historias-lista" id="historias-lista"></div>
+</div>
+
+</div>
+
+<script>
+// RESPIRACIÓN
+let respInterval=null, respFase=0;
+const fases=['Inhala... 4s','Sostén... 4s','Exhala... 4s','Pausa... 4s'];
+function iniciarRespiracion(){
+    if(respInterval)return;
+    const circulo=document.getElementById('resp-circulo');
+    const instr=document.getElementById('resp-instruccion');
+    respFase=0;
+    function siguiente(){
+        instr.textContent=fases[respFase];
+        if(respFase===0){circulo.classList.add('inhala');circulo.classList.remove('exhala');}
+        else if(respFase===2){circulo.classList.add('exhala');circulo.classList.remove('inhala');}
+        else{circulo.classList.remove('inhala');circulo.classList.remove('exhala');}
+        respFase=(respFase+1)%4;
+    }
+    siguiente();
+    respInterval=setInterval(siguiente,4000);
+}
+function detenerRespiracion(){
+    clearInterval(respInterval);respInterval=null;
+    document.getElementById('resp-circulo').classList.remove('inhala','exhala');
+    document.getElementById('resp-circulo').textContent='Toca para\nrespirar';
+    document.getElementById('resp-instruccion').textContent='';
+}
+
+// MEMORIA
+const emojisMemoria=['😠','🔥','💢','⚡','🛡','🧘','💪','🎯'];
+let cartasVolteadas=[],cartasEncontradas=0,bloqueado=false;
+function iniciarMemoria(){
+    const grid=document.getElementById('memoria-grid');
+    document.getElementById('memoria-msg').textContent='';
+    cartasVolteadas=[];cartasEncontradas=0;bloqueado=false;
+    const pares=[...emojisMemoria,...emojisMemoria].sort(()=>Math.random()-0.5);
+    grid.innerHTML='';
+    pares.forEach((emoji,i)=>{
+        const carta=document.createElement('div');carta.className='carta';carta.dataset.emoji=emoji;carta.dataset.index=i;carta.textContent='?';
+        carta.addEventListener('click',()=>voltearCarta(carta));grid.appendChild(carta);
+    });
+}
+function voltearCarta(carta){
+    if(bloqueado||carta.classList.contains('volteada')||carta.classList.contains('encontrada'))return;
+    carta.textContent=carta.dataset.emoji;carta.classList.add('volteada');cartasVolteadas.push(carta);
+    if(cartasVolteadas.length===2){
+        bloqueado=true;const[a,b]=cartasVolteadas;
+        if(a.dataset.emoji===b.dataset.emoji){
+            a.classList.add('encontrada');b.classList.add('encontrada');a.classList.remove('volteada');b.classList.remove('volteada');
+            cartasEncontradas++;cartasVolteadas=[];bloqueado=false;
+            if(cartasEncontradas===emojisMemoria.length)document.getElementById('memoria-msg').textContent='🎯 ¡Encontraste todos los pares!';
+        }else{setTimeout(()=>{a.textContent='?';b.textContent='?';a.classList.remove('volteada');b.classList.remove('volteada');cartasVolteadas=[];bloqueado=false;},900);}
+    }
+}
+iniciarMemoria();
+
+// PALABRAS
+const todasPalabras=[
+    {word:'IRA',correcta:true},{word:'CALMA',correcta:false},
+    {word:'FURIA',correcta:true},{word:'ALEGRÍA',correcta:false},
+    {word:'FRUSTRACIÓN',correcta:true},{word:'PAZ',correcta:false},
+    {word:'RABIA',correcta:true},{word:'AMOR',correcta:false},
+    {word:'IRRITACIÓN',correcta:true},{word:'GOZO',correcta:false},
+    {word:'CÓLERA',correcta:true},{word:'TERNURA',correcta:false},
+];
+let puntajePalabras=0;
+function iniciarPalabras(){
+    puntajePalabras=0;document.getElementById('palabras-puntaje').textContent='Puntaje: 0';
+    const grid=document.getElementById('palabras-grid');grid.innerHTML='';
+    [...todasPalabras].sort(()=>Math.random()-0.5).forEach(p=>{
+        const btn=document.createElement('button');btn.className='palabra-btn';btn.textContent=p.word;
+        btn.addEventListener('click',()=>{
+            if(btn.classList.contains('correcta')||btn.classList.contains('incorrecta'))return;
+            if(p.correcta){btn.classList.add('correcta');puntajePalabras++;document.getElementById('palabras-puntaje').textContent='🏆 Puntaje: '+puntajePalabras;}
+            else{btn.classList.add('incorrecta');setTimeout(()=>btn.classList.remove('incorrecta'),600);}
+        });grid.appendChild(btn);
+    });
+}
+iniciarPalabras();
+
+// SOPA
+const palabrasSopa=['ENOJO','RABIA','FURIA','IRA','CALMA','RESPIRA','PAUSA'];
+const FILAS=10,COLS=10;let sopaGrid=[],seleccion=[],palabrasHalladas=[];
+function iniciarSopa(){
+    sopaGrid=Array.from({length:FILAS},()=>Array(COLS).fill(''));seleccion=[];palabrasHalladas=[];document.getElementById('sopa-msg').textContent='';
+    const dirs=[[0,1],[1,0],[1,1]];
+    palabrasSopa.forEach(pal=>{
+        let colocada=false,intentos=0;
+        while(!colocada&&intentos<200){
+            intentos++;const dir=dirs[Math.floor(Math.random()*dirs.length)];const rf=Math.floor(Math.random()*FILAS),cf=Math.floor(Math.random()*COLS);let ok=true;
+            for(let k=0;k<pal.length;k++){const r=rf+dir[0]*k,c=cf+dir[1]*k;if(r<0||r>=FILAS||c<0||c>=COLS){ok=false;break;}if(sopaGrid[r][c]!==''&&sopaGrid[r][c]!==pal[k]){ok=false;break;}}
+            if(ok){for(let k=0;k<pal.length;k++)sopaGrid[rf+dir[0]*k][cf+dir[1]*k]=pal[k];colocada=true;}
+        }
+    });
+    const letras='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for(let r=0;r<FILAS;r++)for(let c=0;c<COLS;c++)if(!sopaGrid[r][c])sopaGrid[r][c]=letras[Math.floor(Math.random()*letras.length)];
+    const tabla=document.getElementById('sopa-tabla');tabla.innerHTML='';
+    for(let r=0;r<FILAS;r++){const tr=document.createElement('tr');for(let c=0;c<COLS;c++){const td=document.createElement('td');td.textContent=sopaGrid[r][c];td.dataset.r=r;td.dataset.c=c;td.addEventListener('click',()=>seleccionarCelda(td,r,c));tr.appendChild(td);}tabla.appendChild(tr);}
+    const lista=document.getElementById('palabras-buscar');lista.innerHTML='';
+    palabrasSopa.forEach(p=>{const span=document.createElement('span');span.className='palabra-sopa';span.textContent=p;span.id='sopa-pal-'+p;lista.appendChild(span);});
+}
+function seleccionarCelda(td,r,c){
+    if(td.classList.contains('encontrada-sopa'))return;
+    if(seleccion.length===0){td.classList.add('seleccionada');seleccion.push({td,r,c});}
+    else if(seleccion.length===1){if(seleccion[0].r===r&&seleccion[0].c===c){seleccion[0].td.classList.remove('seleccionada');seleccion=[];return;}seleccion.push({td,r,c});verificarSopa();}
+}
+function verificarSopa(){
+    const[a,b]=seleccion;const dr=Math.sign(b.r-a.r),dc=Math.sign(b.c-a.c);let celdas=[],texto='';let r=a.r,c=a.c;
+    const pasos=Math.max(Math.abs(b.r-a.r),Math.abs(b.c-a.c));
+    for(let k=0;k<=pasos;k++){const cel=document.querySelector(`#sopa-tabla td[data-r='${r}'][data-c='${c}']`);if(!cel){limpiarSeleccion();return;}celdas.push(cel);texto+=sopaGrid[r][c];r+=dr;c+=dc;}
+    const inv=texto.split('').reverse().join('');const enc=palabrasSopa.find(p=>p===texto||p===inv);
+    if(enc&&!palabrasHalladas.includes(enc)){celdas.forEach(cel=>{cel.classList.add('encontrada-sopa');cel.classList.remove('seleccionada');});palabrasHalladas.push(enc);const span=document.getElementById('sopa-pal-'+enc);if(span)span.classList.add('hallada');if(palabrasHalladas.length===palabrasSopa.length)document.getElementById('sopa-msg').textContent='🎯 ¡Encontraste todas las palabras!';}
+    else{limpiarSeleccion();}seleccion=[];
+}
+function limpiarSeleccion(){seleccion.forEach(s=>s.td.classList.remove('seleccionada'));document.querySelectorAll('#sopa-tabla .seleccionada').forEach(el=>el.classList.remove('seleccionada'));}
+iniciarSopa();
+
+// HISTORIAS
+let historias=JSON.parse(localStorage.getItem('historias-enojo')||'[]');
+function renderHistorias(){
+    const lista=document.getElementById('historias-lista');lista.innerHTML='';
+    if(historias.length===0){lista.innerHTML='<p style="opacity:0.5;text-align:center;">Aún no hay historias. ¡Sé el primero!</p>';return;}
+    [...historias].reverse().forEach(h=>{const card=document.createElement('div');card.className='historia-card';card.innerHTML=`<div class="historia-autor">🔴 ${h.autor} — <span style="opacity:0.6;font-size:0.8rem;">${h.fecha}</span></div><p style="margin:0;">${h.texto}</p>`;lista.appendChild(card);});
+}
+function publicarHistoria(){
+    const texto=document.getElementById('historia-texto').value.trim();if(!texto){alert('Escribe tu historia primero 😊');return;}
+    const autor=localStorage.getItem('usuario')||'Anónimo';const fecha=new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+    historias.push({autor,texto,fecha});localStorage.setItem('historias-enojo',JSON.stringify(historias));document.getElementById('historia-texto').value='';renderHistorias();
+}
+renderHistorias();
+</script>
+</body>
+</html>

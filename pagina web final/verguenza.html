@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vergüenza</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(270deg, #1f0a0a, #2e0d1a, #1a0820, #2a0a14);
+    background-size: 800% 800%;
+    animation: fondoFluido 22s ease infinite;
+    color: white;
+    overflow-x: hidden;
+}
+@keyframes fondoFluido {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.burbuja {
+    position: fixed;
+    border-radius: 50%;
+    background: rgba(255, 100, 120, 0.12);
+    animation: subir linear infinite;
+    pointer-events: none;
+    z-index: 0;
+}
+@keyframes subir {
+    0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+    20% { opacity: 0.6; }
+    80% { opacity: 0.3; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+}
+
+.navbar {
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.emoji-principal {
+    font-size: 120px;
+    display: block;
+    animation: ruborizarse 2s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 25px rgba(255, 100, 130, 0.6));
+}
+@keyframes ruborizarse {
+    0% { transform: scale(1) rotate(-3deg); filter: drop-shadow(0 0 15px rgba(255,100,130,0.4)); }
+    100% { transform: scale(1.06) rotate(3deg); filter: drop-shadow(0 0 35px rgba(255,100,130,0.8)); }
+}
+
+.tarjeta {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255, 100, 130, 0.25);
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 680px;
+    margin: 0 auto;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 40px rgba(200, 60, 90, 0.12);
+}
+
+.consejo {
+    background: rgba(255, 100, 130, 0.07);
+    border-left: 4px solid #ff6482;
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px;
+    margin: 10px 0;
+    font-size: 15px;
+    transition: background 0.3s;
+}
+.consejo:hover { background: rgba(255, 100, 130, 0.17); }
+
+.afirmacion {
+    background: rgba(255,100,130,0.06);
+    border: 1px solid rgba(255,100,130,0.2);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 8px 0;
+    font-size: 14px;
+    color: #ffb3c1;
+    cursor: pointer;
+    transition: all 0.3s;
+    user-select: none;
+}
+.afirmacion:hover {
+    background: rgba(255,100,130,0.15);
+    transform: scale(1.02);
+}
+
+/* ─── SECCIÓN ACTIVIDADES ─── */
+.seccion-titulo {
+    font-family: 'Playfair Display', serif;
+    color: #ff6482;
+    font-size: 1.6rem;
+    text-align: center;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+}
+.seccion-subtitulo {
+    text-align: center;
+    color: rgba(255,255,255,0.45);
+    font-size: 13px;
+    margin-top: -14px;
+    margin-bottom: 24px;
+}
+
+.actividades-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    max-width: 680px;
+    margin: 0 auto 40px;
+}
+.actividad-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,100,130,0.2);
+    border-radius: 18px;
+    padding: 22px 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(6px);
+    position: relative;
+    overflow: hidden;
+}
+.actividad-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,100,130,0.08), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: 18px;
+}
+.actividad-card:hover::before { opacity: 1; }
+.actividad-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,100,130,0.5);
+    box-shadow: 0 8px 30px rgba(255,100,130,0.15);
+}
+.actividad-icon { font-size: 40px; display: block; margin-bottom: 10px; }
+.actividad-card h5 { font-size: 14px; font-weight: 600; margin: 0 0 6px; color: #fff; }
+.actividad-card p { font-size: 12px; color: rgba(255,255,255,0.5); margin: 0; line-height: 1.4; }
+.actividad-detalle {
+    display: none;
+    background: rgba(255,100,130,0.1);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #ffb3c1;
+    text-align: left;
+}
+.actividad-card.abierta .actividad-detalle { display: block; }
+
+/* ─── JUEGO RESPIRACIÓN ─── */
+.juego-wrap {
+    max-width: 680px;
+    margin: 0 auto 40px;
+}
+.juego-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,100,130,0.2);
+    border-radius: 20px;
+    padding: 30px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+}
+.circulo-respira {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,100,130,0.5), rgba(180,50,80,0.2));
+    margin: 0 auto 16px;
+    border: 3px solid #ff6482;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffb3c1;
+    transition: transform 0.05s linear;
+    box-shadow: 0 0 20px rgba(255,100,130,0.2);
+    user-select: none;
+}
+.btn-juego {
+    background: linear-gradient(135deg, #7a1530, #ff6482);
+    border: none;
+    border-radius: 30px;
+    padding: 10px 28px;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin: 6px;
+}
+.btn-juego:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(255,100,130,0.4);
+}
+.progreso-barra-wrap {
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    height: 8px;
+    margin: 14px 0 6px;
+    overflow: hidden;
+}
+.progreso-barra {
+    height: 100%;
+    background: linear-gradient(90deg, #7a1530, #ff6482);
+    border-radius: 20px;
+    width: 0%;
+    transition: width 0.1s linear;
+}
+
+/* ─── JUEGO REFLEXIÓN ─── */
+.reflexion-wrap {
+    max-width: 680px;
+    margin: 0 auto 40px;
+}
+.reflexion-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,100,130,0.2);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(8px);
+}
+.reflexion-pregunta {
+    font-size: 16px;
+    color: #ffb3c1;
+    margin-bottom: 14px;
+    min-height: 50px;
+    font-style: italic;
+}
+.reflexion-input {
+    width: 100%;
+    background: rgba(255,100,130,0.06);
+    border: 1px solid rgba(255,100,130,0.25);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: white;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    resize: none;
+    outline: none;
+    transition: border-color 0.3s;
+}
+.reflexion-input:focus { border-color: #ff6482; }
+.reflexion-input::placeholder { color: rgba(255,255,255,0.3); }
+.respuesta-guardada {
+    display: none;
+    background: rgba(255,100,130,0.1);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #ffb3c1;
+    border-left: 3px solid #ff6482;
+}
+
+/* ─── JUEGO AUTOCOMPASIÓN ─── */
+.autocompa-wrap {
+    max-width: 680px;
+    margin: 0 auto 40px;
+}
+.autocompa-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,100,130,0.2);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+}
+.opciones-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 18px 0;
+}
+.opcion-btn {
+    background: rgba(255,100,130,0.07);
+    border: 1px solid rgba(255,100,130,0.2);
+    border-radius: 12px;
+    padding: 14px 10px;
+    color: #ffb3c1;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-family: 'DM Sans', sans-serif;
+}
+.opcion-btn:hover, .opcion-btn.seleccionada {
+    background: rgba(255,100,130,0.25);
+    border-color: #ff6482;
+    color: white;
+}
+.resultado-autocompa {
+    display: none;
+    background: rgba(255,100,130,0.1);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 14px;
+    color: #ffb3c1;
+    line-height: 1.6;
+    margin-top: 10px;
+}
+
+/* ─── VIDEOS ─── */
+.videos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    max-width: 680px;
+    margin: 0 auto 40px;
+}
+.video-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,100,130,0.2);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+.video-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,100,130,0.5);
+    box-shadow: 0 8px 30px rgba(255,100,130,0.15);
+}
+.video-thumb {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    background: #1a0010;
+    overflow: hidden;
+}
+.video-thumb iframe {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border: none;
+}
+.video-info {
+    padding: 14px 16px;
+}
+.video-info h5 {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 4px;
+    color: #fff;
+    line-height: 1.4;
+}
+.video-info p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    margin: 0;
+}
+.video-tag {
+    display: inline-block;
+    background: rgba(255,100,130,0.2);
+    color: #ff6482;
+    border-radius: 20px;
+    font-size: 11px;
+    padding: 2px 10px;
+    margin-bottom: 6px;
+}
+
+/* ─── CONTADOR EMOCIONAL ─── */
+.contador-wrap {
+    max-width: 680px;
+    margin: 0 auto 40px;
+}
+.contador-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,100,130,0.2);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+}
+.intensidad-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 20px;
+    background: linear-gradient(90deg, rgba(255,100,130,0.2), rgba(255,100,130,0.8));
+    outline: none;
+    margin: 16px 0;
+    cursor: pointer;
+}
+.intensidad-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ff6482;
+    box-shadow: 0 0 10px rgba(255,100,130,0.6);
+    cursor: pointer;
+}
+.valor-intensidad {
+    font-size: 48px;
+    font-family: 'Playfair Display', serif;
+    color: #ff6482;
+    line-height: 1;
+}
+.mensaje-intensidad {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 6px;
+}
+
+/* ─── SEPARADOR ─── */
+.separador {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, #7a1530, #ff6482);
+    border-radius: 2px;
+    margin: 0 auto 30px;
+}
+
+.btn-volver {
+    background: linear-gradient(135deg, #7a1530, #ff6482);
+    border: none;
+    border-radius: 30px;
+    padding: 12px 32px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    display: inline-block;
+}
+.btn-volver:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(255, 100, 130, 0.5);
+    color: white;
+}
+
+h2 { color: #ff6482; font-family: 'Playfair Display', serif; }
+
+.badge-nuevo {
+    background: #ff6482;
+    color: white;
+    font-size: 10px;
+    border-radius: 10px;
+    padding: 2px 8px;
+    vertical-align: middle;
+    margin-left: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+}
+
+.tip-flotante {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: rgba(40,10,20,0.95);
+    border: 1px solid rgba(255,100,130,0.4);
+    border-radius: 16px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #ffb3c1;
+    max-width: 260px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+    pointer-events: none;
+}
+.tip-flotante.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<div class="tip-flotante" id="tip-flotante">💗 Recuerda: eres más que tus errores.</div>
+
+<!-- Burbujas -->
+<script>
+for (let i = 0; i < 15; i++) {
+    const b = document.createElement('div');
+    b.classList.add('burbuja');
+    const size = 30 + Math.random() * 80;
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+    b.style.left = Math.random() * 100 + 'vw';
+    b.style.animationDuration = (6 + Math.random() * 10) + 's';
+    b.style.animationDelay = (Math.random() * 8) + 's';
+    document.body.appendChild(b);
+}
+</script>
+
+<nav class="navbar navbar-dark px-3">
+    <a class="navbar-brand" href="emociones.html">← Emociones</a>
+    <span class="ms-auto" id="nombre-nav"></span>
+</nav>
+
+<div class="text-center mt-5 px-3">
+    <span class="emoji-principal">😳</span>
+    <h1 class="mt-3 mb-1">Sientes <span style="color:#ff6482">Vergüenza</span></h1>
+    <p class="text-white-50 mb-4">La vergüenza significa que te importa cómo actúas. Eso es valioso.</p>
+
+    <!-- ═══ SECCIÓN 1: CONSEJOS ═══ -->
+    <div class="tarjeta mb-4">
+        <h2 class="mb-3">¿Qué puedes hacer?</h2>
+        <div class="consejo">🤍 <strong>Sé amable contigo</strong> — los errores son parte de ser humano. Todos los cometemos.</div>
+        <div class="consejo">🌬️ <strong>Respira y date espacio</strong> — la intensidad de la vergüenza disminuye con el tiempo.</div>
+        <div class="consejo">🗣️ <strong>Habla si es necesario</strong> — si lastimaste a alguien, una disculpa honesta sana.</div>
+        <div class="consejo">🔄 <strong>Aprende del momento</strong> — ¿qué harías diferente? Eso es crecer.</div>
+    </div>
+
+    <!-- ═══ AFIRMACIONES ═══ -->
+    <div style="max-width:680px; margin:0 auto 40px;" class="text-start">
+        <p class="text-center text-white-50 mb-2" style="font-size:13px;">Toca una afirmación para recordarla 👇</p>
+        <div class="afirmacion" onclick="this.style.background='rgba(255,100,130,0.3)'; this.style.color='white';">
+            💗 "Me equivoqué, pero eso no me define. Puedo mejorar."
+        </div>
+        <div class="afirmacion" onclick="this.style.background='rgba(255,100,130,0.3)'; this.style.color='white';">
+            🌸 "Soy digno/a de compasión, incluyendo la mía propia."
+        </div>
+        <div class="afirmacion" onclick="this.style.background='rgba(255,100,130,0.3)'; this.style.color='white';">
+            ✨ "Este momento pasará. Soy más que este error."
+        </div>
+    </div>
+
+    <!-- ═══ SECCIÓN 2: ACTIVIDADES ═══ -->
+    <div class="separador"></div>
+    <h2 class="seccion-titulo">🎯 Actividades para ti</h2>
+    <p class="seccion-subtitulo">Toca cada tarjeta para ver cómo hacerla</p>
+
+    <div class="actividades-grid">
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">✍️</span>
+            <h5>Carta a ti mismo</h5>
+            <p>Escríbete como si fueras tu mejor amigo</p>
+            <div class="actividad-detalle">
+                Toma papel y escribe: <em>"Querido/a [tu nombre], hoy siento vergüenza porque..."</em> Luego respóndete con la misma amabilidad que le darías a alguien que quieres. Guárdala.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">🪞</span>
+            <h5>El espejo amable</h5>
+            <p>Mírate sin juzgarte</p>
+            <div class="actividad-detalle">
+                Párate frente a un espejo 2 minutos. No busques defectos. Solo di: <em>"Estoy aquí. Soy humano/a. Merezco amabilidad."</em> Repítelo hasta creerlo un poco más.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">🎨</span>
+            <h5>Dibuja la vergüenza</h5>
+            <p>Dale forma a lo que sientes</p>
+            <div class="actividad-detalle">
+                Sin importar si sabes dibujar, traza cómo se ve tu vergüenza: ¿es un monstruo, una sombra, un nudo? Después pregúntate: ¿qué necesita esa figura para sentirse mejor?
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">🚶</span>
+            <h5>Caminata consciente</h5>
+            <p>Mueve el cuerpo para mover la emoción</p>
+            <div class="actividad-detalle">
+                Sal 10 minutos a caminar. Con cada paso piensa: <em>"Dejo ir un poco de vergüenza."</em> Enfócate en lo que ves, hueles y sientes bajo tus pies.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">📖</span>
+            <h5>Lista de logros</h5>
+            <p>Recuerda quién eres más allá del error</p>
+            <div class="actividad-detalle">
+                Escribe 5 cosas que has hecho bien esta semana, por pequeñas que sean. <em>"Me levanté. Ayudé a alguien. Lo intenté."</em> La vergüenza no borra tus logros.
+            </div>
+        </div>
+        <div class="actividad-card" onclick="toggleActividad(this)">
+            <span class="actividad-icon">🫂</span>
+            <h5>El abrazo propio</h5>
+            <p>Tu cuerpo necesita consuelo</p>
+            <div class="actividad-detalle">
+                Cruza los brazos sobre el pecho y date un abrazo real. Respira profundo. Di en voz baja: <em>"Esto es difícil, pero puedo con ello."</em> Sostén 30 segundos.
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ SECCIÓN 3: JUEGO RESPIRACIÓN ═══ -->
+    <div class="separador"></div>
+    <h2 class="seccion-titulo">🎮 Juegos interactivos</h2>
+    <p class="seccion-subtitulo">Pequeños ejercicios para calmar el cuerpo y la mente</p>
+
+    <div class="juego-wrap">
+        <div class="juego-box">
+            <h5 style="color:#ff6482; margin-bottom:6px;">🌬️ Respiración 4-4-4</h5>
+            <p style="font-size:13px; color:rgba(255,255,255,0.5); margin-bottom:18px;">Sigue el círculo. Inhala, sostén y exhala con él.</p>
+            <div class="circulo-respira" id="circulo">Presiona inicio</div>
+            <div class="progreso-barra-wrap"><div class="progreso-barra" id="barra-progreso"></div></div>
+            <p id="instruccion-respira" style="font-size:12px; color:rgba(255,255,255,0.4); margin-bottom:14px;">Haz al menos 3 ciclos completos</p>
+            <button class="btn-juego" id="btn-respira" onclick="iniciarRespiracion()">▶ Iniciar</button>
+            <button class="btn-juego" onclick="detenerRespiracion()" style="background: rgba(255,100,130,0.2); border:1px solid rgba(255,100,130,0.3);">⏹ Detener</button>
+            <p id="ciclos-texto" style="font-size:12px; color:#ff6482; margin-top:10px;"></p>
+        </div>
+    </div>
+
+    <!-- ═══ JUEGO REFLEXIÓN ═══ -->
+    <div class="reflexion-wrap">
+        <div class="reflexion-box">
+            <h5 style="color:#ff6482; margin-bottom:6px;">🪞 Preguntas de reflexión</h5>
+            <p style="font-size:13px; color:rgba(255,255,255,0.5); margin-bottom:18px;">Responde con honestidad. Nadie más verá tus respuestas.</p>
+            <div class="reflexion-pregunta" id="preg-texto">"¿Qué parte de ti merece compasión ahora mismo?"</div>
+            <textarea class="reflexion-input" id="reflexion-resp" rows="3" placeholder="Escribe lo que sientes..."></textarea>
+            <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+                <button class="btn-juego" onclick="guardarReflexion()">💾 Guardar reflexión</button>
+                <button class="btn-juego" onclick="nuevaPregunta()" style="background: rgba(255,100,130,0.2); border:1px solid rgba(255,100,130,0.3);">🔄 Nueva pregunta</button>
+            </div>
+            <div class="respuesta-guardada" id="respuesta-guardada"></div>
+        </div>
+    </div>
+
+    <!-- ═══ JUEGO AUTOCOMPASIÓN ═══ -->
+    <div class="autocompa-wrap">
+        <div class="autocompa-box">
+            <h5 style="color:#ff6482; margin-bottom:6px;">💗 ¿Qué necesitas ahora?</h5>
+            <p style="font-size:13px; color:rgba(255,255,255,0.5); margin-bottom:4px;">Elige lo que más resuena contigo en este momento:</p>
+            <div class="opciones-grid" id="opciones-autocompa">
+                <button class="opcion-btn" onclick="elegirNecesidad(this, 'descanso')">😴 Descanso y silencio</button>
+                <button class="opcion-btn" onclick="elegirNecesidad(this, 'conexion')">🤝 Hablar con alguien</button>
+                <button class="opcion-btn" onclick="elegirNecesidad(this, 'accion')">💪 Hacer algo útil</button>
+                <button class="opcion-btn" onclick="elegirNecesidad(this, 'perdon')">🕊️ Pedir perdón</button>
+            </div>
+            <div class="resultado-autocompa" id="resultado-autocompa"></div>
+        </div>
+    </div>
+
+    <!-- ═══ MEDIDOR DE INTENSIDAD ═══ -->
+    <div class="contador-wrap">
+        <div class="contador-box">
+            <h5 style="color:#ff6482; margin-bottom:6px;">📊 ¿Cuánta vergüenza sientes?</h5>
+            <p style="font-size:13px; color:rgba(255,255,255,0.5);">Mueve el control para medir tu emoción</p>
+            <input type="range" class="intensidad-slider" id="slider-intens" min="1" max="10" value="5" oninput="actualizarIntensidad(this.value)">
+            <div class="valor-intensidad" id="valor-intens">5</div>
+            <div class="mensaje-intensidad" id="msg-intens">Nivel moderado — es normal sentir esto.</div>
+        </div>
+    </div>
+
+    <!-- ═══ SECCIÓN 4: VIDEOS ═══ -->
+    <div class="separador"></div>
+    <h2 class="seccion-titulo">🎬 Videos que pueden ayudarte</h2>
+    <p class="seccion-subtitulo">Contenido seleccionado sobre vergüenza y autocompasión</p>
+
+    <div class="videos-grid">
+        <div class="video-card">
+            <div class="video-thumb">
+                <iframe src="https://www.youtube.com/embed/5ba5AUmhQs4?si=r0GwDGBPX9oL1ANj" title="El poder de la vulnerabilidad - Brené Brown" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div class="video-info">
+                <span class="video-tag">Charla TED</span>
+                <h5>El poder de la vulnerabilidad</h5>
+                <p>Brené Brown — Cómo la vergüenza y la vulnerabilidad nos conectan con otros</p>
+            </div>
+        </div>
+
+        <div class="video-card">
+            <div class="video-thumb">
+                <iframe src="https://www.youtube.com/embed/CMEPuLdPGAM?si=c51UBzTttmoZcod3" title="Autocompasión con Kristin Neff" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div class="video-info">
+                <span class="video-tag">Psicología</span>
+                <h5>Autocompasión: Sé tu propio amigo</h5>
+                <p>Kristin Neff — La ciencia detrás de tratarse con amabilidad</p>
+            </div>
+        </div>
+
+        <div class="video-card">
+            <div class="video-thumb">
+                <iframe src="https://www.youtube.com/embed/ze5SQPSRKfA?si=AfayFcyK7K7HE0Si" title="Meditación para la vergüenza" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div class="video-info">
+                <span class="video-tag">Meditación</span>
+                <h5>Meditación guiada para la vergüenza</h5>
+                <p>Ejercicio de mindfulness para soltar el peso emocional</p>
+            </div>
+        </div>
+    </div>
+
+    <div style="max-width:680px; margin: 0 auto 50px;" class="text-center">
+        <a href="emociones.html" class="btn-volver">Volver al inicio</a>
+    </div>
+</div>
+
+<script>
+// ─── NAV USUARIO ───
+const nombre = localStorage.getItem("usuario");
+if (!nombre) window.location.href = "index.html";
+document.getElementById("nombre-nav").textContent = "👤 " + nombre;
+
+// ─── ACTIVIDADES TOGGLE ───
+function toggleActividad(el) {
+    const estaba = el.classList.contains('abierta');
+    document.querySelectorAll('.actividad-card').forEach(c => c.classList.remove('abierta'));
+    if (!estaba) el.classList.add('abierta');
+}
+
+// ─── RESPIRACIÓN ───
+let respirandoInterval = null;
+let ciclosRespira = 0;
+const fases = [
+    { texto: 'Inhala...', dur: 4000, escala: 1.4 },
+    { texto: 'Sostén...', dur: 4000, escala: 1.4 },
+    { texto: 'Exhala...', dur: 4000, escala: 1.0 }
+];
+let faseIdx = 0, startTime = 0, animFrame = null;
+
+function iniciarRespiracion() {
+    detenerRespiracion();
+    ciclosRespira = 0;
+    faseIdx = 0;
+    correrFase();
+}
+
+function correrFase() {
+    const fase = fases[faseIdx];
+    document.getElementById('circulo').textContent = fase.texto;
+    document.getElementById('instruccion-respira').textContent = fase.texto;
+    startTime = performance.now();
+
+    function animar(now) {
+        const elapsed = now - startTime;
+        const pct = Math.min(elapsed / fase.dur, 1);
+        document.getElementById('barra-progreso').style.width = (pct * 100) + '%';
+        const sc = faseIdx === 0 ? 1 + 0.4 * pct : faseIdx === 1 ? 1.4 : 1.4 - 0.4 * pct;
+        document.getElementById('circulo').style.transform = `scale(${sc})`;
+
+        if (pct < 1) {
+            animFrame = requestAnimationFrame(animar);
+        } else {
+            faseIdx = (faseIdx + 1) % 3;
+            if (faseIdx === 0) {
+                ciclosRespira++;
+                document.getElementById('ciclos-texto').textContent = `✅ Ciclos completados: ${ciclosRespira}`;
+            }
+            correrFase();
+        }
+    }
+    animFrame = requestAnimationFrame(animar);
+}
+
+function detenerRespiracion() {
+    if (animFrame) cancelAnimationFrame(animFrame);
+    animFrame = null;
+    document.getElementById('circulo').textContent = 'Presiona inicio';
+    document.getElementById('circulo').style.transform = 'scale(1)';
+    document.getElementById('barra-progreso').style.width = '0%';
+    document.getElementById('instruccion-respira').textContent = 'Haz al menos 3 ciclos completos';
+}
+
+// ─── REFLEXIÓN ───
+const preguntas = [
+    "¿Qué parte de ti merece compasión ahora mismo?",
+    "¿Qué le dirías a un amigo que siente lo mismo que tú?",
+    "¿Este error define quién eres, o solo lo que hiciste?",
+    "¿Qué aprendizaje puedes llevar de este momento?",
+    "¿Cuándo fue la última vez que te trataste con amabilidad?",
+    "¿Qué necesitas escuchar de ti mismo/a hoy?"
+];
+let pregIdx = 0;
+
+function nuevaPregunta() {
+    pregIdx = (pregIdx + 1) % preguntas.length;
+    document.getElementById('preg-texto').textContent = '"' + preguntas[pregIdx] + '"';
+    document.getElementById('reflexion-resp').value = '';
+    document.getElementById('respuesta-guardada').style.display = 'none';
+}
+
+function guardarReflexion() {
+    const resp = document.getElementById('reflexion-resp').value.trim();
+    if (!resp) return;
+    const div = document.getElementById('respuesta-guardada');
+    div.innerHTML = `💾 <strong>Guardado:</strong> "${resp}"`;
+    div.style.display = 'block';
+    const clave = 'reflexion_verguenza_' + Date.now();
+    try { localStorage.setItem(clave, resp); } catch(e) {}
+}
+
+// ─── AUTOCOMPASIÓN ───
+const mensajesNecesidad = {
+    descanso: "🛌 Está bien necesitar pausa. Permítete descansar sin culpa. La mente también se cansa. Pon música suave, oscurece el cuarto y date permiso de no hacer nada por un momento.",
+    conexion: "🤝 Hablar con alguien de confianza puede aliviar el peso. No tienes que contar todo — a veces basta con sentir que no estás solo/a. Escríbele a esa persona hoy.",
+    accion: "💪 Canalizar la energía de la vergüenza en algo útil es sabio. Haz algo pequeño: ordena un espacio, ayuda a alguien, escribe una meta. La acción restaura la autoestima.",
+    perdon: "🕊️ Pedir perdón, cuando es genuino, libera. Elige el momento adecuado, sé breve y honesto/a: 'Me equivoqué y lo siento.' No tienes que castigarte para ser perdonado/a."
+};
+
+function elegirNecesidad(btn, tipo) {
+    document.querySelectorAll('.opcion-btn').forEach(b => b.classList.remove('seleccionada'));
+    btn.classList.add('seleccionada');
+    const div = document.getElementById('resultado-autocompa');
+    div.textContent = mensajesNecesidad[tipo];
+    div.style.display = 'block';
+}
+
+// ─── INTENSIDAD ───
+const msgs = {
+    1:  "Muy leve — ya estás procesándola bien. 🌱",
+    2:  "Muy leve — ya estás procesándola bien. 🌱",
+    3:  "Leve — date un respiro y sigue adelante.",
+    4:  "Moderada — es normal. Respira despacio.",
+    5:  "Nivel moderado — es normal sentir esto.",
+    6:  "Algo intensa — usa una de las actividades.",
+    7:  "Bastante intensa — prueba la respiración ahora.",
+    8:  "Alta — cuídate. Habla con alguien si puedes.",
+    9:  "Muy alta — eres valiente por reconocerla.",
+    10: "Máxima — mereces apoyo. No estás solo/a. 💗"
+};
+function actualizarIntensidad(val) {
+    document.getElementById('valor-intens').textContent = val;
+    document.getElementById('msg-intens').textContent = msgs[val];
+}
+
+// ─── TIP FLOTANTE ───
+setTimeout(() => {
+    const t = document.getElementById('tip-flotante');
+    t.classList.add('visible');
+    setTimeout(() => t.classList.remove('visible'), 4000);
+}, 5000);
+</script>
+
+</body>
+</html>

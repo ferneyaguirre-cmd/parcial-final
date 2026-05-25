@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Alegría</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --amarillo: #FFD93D;
+    --naranja: #FF6B35;
+    --rosa: #FF6B9D;
+    --verde: #6BCB77;
+    --azul: #4D96FF;
+    --fondo: #1a1a2e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(270deg, #1a1a2e, #16213e, #0f3460, #533483);
+    background-size: 800% 800%;
+    animation: fondoFluido 20s ease infinite;
+    color: white;
+}
+
+@keyframes fondoFluido {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.navbar {
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(10px);
+    font-family: 'Fredoka One', cursive;
+}
+
+/* HERO */
+.hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+}
+.emoji-hero {
+    font-size: 100px;
+    display: inline-block;
+    animation: brinco 1s infinite alternate;
+}
+@keyframes brinco {
+    0% { transform: translateY(0) rotate(-5deg); }
+    100% { transform: translateY(-25px) rotate(5deg); }
+}
+.hero h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 3rem;
+    color: var(--amarillo);
+    text-shadow: 0 0 30px rgba(255,217,61,0.5);
+}
+
+/* SECCIONES */
+.seccion {
+    background: rgba(255,255,255,0.07);
+    border-radius: 24px;
+    padding: 30px;
+    margin: 20px auto;
+    max-width: 860px;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.seccion h2 {
+    font-family: 'Fredoka One', cursive;
+    color: var(--amarillo);
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+}
+
+/* DATOS */
+.dato-card {
+    background: rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--amarillo);
+    font-size: 0.97rem;
+    line-height: 1.6;
+}
+
+/* VIDEOS */
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+}
+.video-grid iframe {
+    width: 100%;
+    height: 200px;
+    border-radius: 14px;
+    border: none;
+}
+
+/* JUEGO MEMORIA */
+.memoria-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 380px;
+    margin: auto;
+}
+.carta {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.2);
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.3s, background 0.3s;
+    user-select: none;
+}
+.carta:hover { transform: scale(1.08); }
+.carta.volteada { background: rgba(255,217,61,0.3); border-color: var(--amarillo); }
+.carta.encontrada { background: rgba(107,203,119,0.3); border-color: var(--verde); cursor: default; }
+#memoria-msg {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--amarillo);
+    min-height: 28px;
+}
+
+/* JUEGO PALABRAS */
+.palabras-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+.palabra-btn {
+    padding: 10px 18px;
+    border-radius: 50px;
+    border: 2px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.palabra-btn:hover { transform: scale(1.08); }
+.palabra-btn.correcta { background: rgba(107,203,119,0.4); border-color: var(--verde); }
+.palabra-btn.incorrecta { background: rgba(255,107,53,0.4); border-color: var(--naranja); animation: shake 0.3s; }
+@keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+}
+#palabras-puntaje { text-align: center; font-size: 1.1rem; font-weight: 700; color: var(--amarillo); margin-top: 10px; }
+
+/* SOPA DE LETRAS */
+.sopa-tabla {
+    border-collapse: collapse;
+    margin: auto;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+}
+.sopa-tabla td {
+    width: 36px;
+    height: 36px;
+    text-align: center;
+    vertical-align: middle;
+    border: 1px solid rgba(255,255,255,0.1);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.2s;
+    user-select: none;
+}
+.sopa-tabla td:hover { background: rgba(255,217,61,0.2); }
+.sopa-tabla td.seleccionada { background: rgba(255,217,61,0.5); color: #1a1a2e; }
+.sopa-tabla td.encontrada-sopa { background: rgba(107,203,119,0.5); color: white; }
+.palabras-buscar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+}
+.palabra-sopa {
+    padding: 6px 14px;
+    border-radius: 50px;
+    background: rgba(255,255,255,0.1);
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+}
+.palabra-sopa.hallada { background: rgba(107,203,119,0.4); text-decoration: line-through; }
+
+/* HISTORIA */
+#historia-texto {
+    width: 100%;
+    min-height: 160px;
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,217,61,0.4);
+    border-radius: 16px;
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    padding: 16px;
+    resize: vertical;
+    outline: none;
+    transition: border 0.3s;
+}
+#historia-texto:focus { border-color: var(--amarillo); }
+#historia-texto::placeholder { color: rgba(255,255,255,0.4); }
+.historias-lista { margin-top: 20px; }
+.historia-card {
+    background: rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--rosa);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    animation: aparecer 0.4s ease;
+}
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.historia-autor {
+    font-weight: 700;
+    color: var(--amarillo);
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+}
+
+/* BOTONES */
+.btn-alegria {
+    background: linear-gradient(135deg, var(--amarillo), var(--naranja));
+    color: #1a1a2e;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 28px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(255,217,61,0.3);
+}
+.btn-alegria:hover { transform: scale(1.05); box-shadow: 0 6px 25px rgba(255,217,61,0.5); }
+
+/* PUNTAJE GENERAL */
+.confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark px-3">
+    <a class="navbar-brand" href="emociones.html">← Emociones</a>
+    <span class="ms-auto" id="nombre-nav"></span>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="emoji-hero">😄</div>
+    <h1>¡Estás sintiendo Alegría!</h1>
+    <p style="font-size:1.1rem; opacity:0.85; max-width:500px; margin:auto;">
+        La alegría es una emoción poderosa que ilumina todo a tu alrededor. ¡Celebra este momento!
+    </p>
+</div>
+<script>
+    const nombre = localStorage.getItem("usuario");
+    if (!nombre) window.location.href = "index.html";
+    document.getElementById("nombre-nav").textContent = "👤 " + nombre;
+</script>
+<div class="container pb-5">
+
+<!-- ¿QUÉ ES LA ALEGRÍA? -->
+<div class="seccion">
+    <h2>🧠 ¿Qué es la Alegría?</h2>
+    <div class="dato-card">
+        <strong>Definición:</strong> La alegría es una emoción positiva que surge cuando algo bueno ocurre en nuestra vida. Nos hace sentir energía, motivación y conexión con los demás.
+    </div>
+    <div class="dato-card">
+        <strong>En el cuerpo:</strong> Cuando sientes alegría, tu cerebro libera dopamina y serotonina — las "hormonas de la felicidad". Tu corazón late más rápido, sonríes sin querer y sientes ganas de moverte.
+    </div>
+    <div class="dato-card">
+        <strong>¿Por qué es importante?</strong> La alegría fortalece tu sistema inmune, mejora tu memoria, te hace más creativo y construye relaciones más fuertes con las personas que amas.
+    </div>
+    <div class="dato-card">
+        <strong>Dato curioso:</strong> ¡Sonreír, aunque sea sin motivo, le indica al cerebro que estás feliz! Esto se llama el <em>efecto de retroalimentación facial</em>.
+    </div>
+    <div class="dato-card">
+        <strong>Cómo cultivarla:</strong> Agradece algo cada día, pasa tiempo con personas que te hacen reír, haz actividades que disfrutes y celebra hasta los logros pequeños. 🎉
+    </div>
+</div>
+
+<!-- VIDEOS -->
+<div class="seccion">
+    <h2>🎬 Videos sobre la Alegría</h2>
+    <div class="video-grid">
+        <iframe src="https://www.youtube.com/embed/MCdUlqvPF2w?si=olkJ7K6OHMUQkpNc" allowfullscreen tit></iframe>
+        <iframe src="https://www.youtube.com/embed/YlG1ipOqFU0?si=O5ruHJFfBsNYg2IE" allowfullscreen title="Lo-fi alegría"></iframe>
+        <iframe src="https://www.youtube.com/embed/GQLXFIcMJzw?si=vV0aSaJUeEP1uC9h" allowfullscreen title="Bailando alegría"></iframe>
+    </div>
+</div>
+
+<!-- JUEGO 1: MEMORIA -->
+<div class="seccion">
+    <h2>🃏 Juego: Memoria de Emojis</h2>
+    <p style="opacity:0.8; text-align:center;">Encuentra los pares de emojis felices. ¡Haz clic en dos cartas!</p>
+    <div class="memoria-grid" id="memoria-grid"></div>
+    <div id="memoria-msg"></div>
+    <div class="text-center mt-3">
+        <button class="btn-alegria" onclick="iniciarMemoria()">🔄 Reiniciar</button>
+    </div>
+</div>
+
+<!-- JUEGO 2: PALABRAS DE ALEGRÍA -->
+<div class="seccion">
+    <h2>✨ Juego: ¿Cuáles son emociones de alegría?</h2>
+    <p style="opacity:0.8; text-align:center;">Selecciona solo las palabras que están relacionadas con la <strong>alegría</strong>.</p>
+    <div class="palabras-grid" id="palabras-grid"></div>
+    <div id="palabras-puntaje">Puntaje: 0</div>
+    <div class="text-center mt-3">
+        <button class="btn-alegria" onclick="iniciarPalabras()">🔄 Reiniciar</button>
+    </div>
+</div>
+
+<!-- SOPA DE LETRAS -->
+<div class="seccion">
+    <h2>🔤 Sopa de Letras</h2>
+    <p style="opacity:0.8; text-align:center;">Encuentra las palabras relacionadas con la alegría. Haz clic en la primera y última letra.</p>
+    <div style="overflow-x:auto;">
+        <table class="sopa-tabla" id="sopa-tabla"></table>
+    </div>
+    <div class="palabras-buscar" id="palabras-buscar"></div>
+    <div id="sopa-msg" style="text-align:center; margin-top:14px; font-weight:700; color:var(--amarillo); min-height:24px;"></div>
+    <div class="text-center mt-3">
+        <button class="btn-alegria" onclick="iniciarSopa()">🔄 Reiniciar</button>
+    </div>
+</div>
+
+<!-- HISTORIAS -->
+<div class="seccion">
+    <h2>📖 Comparte tu Historia de Alegría</h2>
+    <p style="opacity:0.8;">Cuéntanos un momento que te haya llenado de alegría. ¡Tu historia puede inspirar a otros!</p>
+    <textarea id="historia-texto" placeholder="Escribe aquí tu historia de alegría... ¿Qué pasó? ¿Cómo te sentiste? ¿Con quién estabas?"></textarea>
+    <div class="text-center mt-3">
+        <button class="btn-alegria" onclick="publicarHistoria()">💛 Publicar mi historia</button>
+    </div>
+    <div class="historias-lista" id="historias-lista"></div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// =====================
+// JUEGO MEMORIA
+// =====================
+const emojisMemoria = ['😄','🌟','🎉','🌈','🦋','🎶','🌻','💛'];
+let cartasVolteadas = [], cartasEncontradas = 0, bloqueado = false;
+
+function iniciarMemoria() {
+    const grid = document.getElementById('memoria-grid');
+    const msg = document.getElementById('memoria-msg');
+    cartasVolteadas = []; cartasEncontradas = 0; bloqueado = false;
+    msg.textContent = '';
+    const pares = [...emojisMemoria, ...emojisMemoria].sort(() => Math.random() - 0.5);
+    grid.innerHTML = '';
+    pares.forEach((emoji, i) => {
+        const carta = document.createElement('div');
+        carta.className = 'carta';
+        carta.dataset.emoji = emoji;
+        carta.dataset.index = i;
+        carta.textContent = '?';
+        carta.addEventListener('click', () => voltearCarta(carta));
+        grid.appendChild(carta);
+    });
+}
+
+function voltearCarta(carta) {
+    if (bloqueado || carta.classList.contains('volteada') || carta.classList.contains('encontrada')) return;
+    carta.textContent = carta.dataset.emoji;
+    carta.classList.add('volteada');
+    cartasVolteadas.push(carta);
+
+    if (cartasVolteadas.length === 2) {
+        bloqueado = true;
+        const [a, b] = cartasVolteadas;
+        if (a.dataset.emoji === b.dataset.emoji) {
+            a.classList.add('encontrada'); b.classList.add('encontrada');
+            a.classList.remove('volteada'); b.classList.remove('volteada');
+            cartasEncontradas++;
+            cartasVolteadas = []; bloqueado = false;
+            if (cartasEncontradas === emojisMemoria.length) {
+                document.getElementById('memoria-msg').textContent = '🎉 ¡Encontraste todos los pares!';
+            }
+        } else {
+            setTimeout(() => {
+                a.textContent = '?'; b.textContent = '?';
+                a.classList.remove('volteada'); b.classList.remove('volteada');
+                cartasVolteadas = []; bloqueado = false;
+            }, 900);
+        }
+    }
+}
+iniciarMemoria();
+
+// =====================
+// JUEGO PALABRAS
+// =====================
+const todasPalabras = [
+    {word:'FELICIDAD', correcta:true},
+    {word:'TRISTEZA', correcta:false},
+    {word:'JÚBILO', correcta:true},
+    {word:'ENOJO', correcta:false},
+    {word:'ENTUSIASMO', correcta:true},
+    {word:'MIEDO', correcta:false},
+    {word:'EUFORIA', correcta:true},
+    {word:'ANSIEDAD', correcta:false},
+    {word:'GOZO', correcta:true},
+    {word:'ABURRIMIENTO', correcta:false},
+    {word:'SATISFACCIÓN', correcta:true},
+    {word:'MELANCOLÍA', correcta:false},
+];
+let puntajePalabras = 0;
+
+function iniciarPalabras() {
+    puntajePalabras = 0;
+    document.getElementById('palabras-puntaje').textContent = 'Puntaje: 0';
+    const grid = document.getElementById('palabras-grid');
+    grid.innerHTML = '';
+    const mezcladas = [...todasPalabras].sort(() => Math.random() - 0.5);
+    mezcladas.forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = 'palabra-btn';
+        btn.textContent = p.word;
+        btn.addEventListener('click', () => {
+            if (btn.classList.contains('correcta') || btn.classList.contains('incorrecta')) return;
+            if (p.correcta) {
+                btn.classList.add('correcta');
+                puntajePalabras++;
+                document.getElementById('palabras-puntaje').textContent = '🏆 Puntaje: ' + puntajePalabras;
+            } else {
+                btn.classList.add('incorrecta');
+                setTimeout(() => btn.classList.remove('incorrecta'), 600);
+            }
+        });
+        grid.appendChild(btn);
+    });
+}
+iniciarPalabras();
+
+// =====================
+// SOPA DE LETRAS
+// =====================
+const palabrasSopa = ['ALEGRIA','FELIZ','GOZO','REIR','AMOR','PAZ','SOL'];
+const FILAS = 10, COLS = 10;
+let sopaGrid = [], seleccion = [], palabrasHalladas = [];
+
+function iniciarSopa() {
+    sopaGrid = Array.from({length:FILAS}, () => Array(COLS).fill(''));
+    seleccion = []; palabrasHalladas = [];
+    document.getElementById('sopa-msg').textContent = '';
+
+    // Colocar palabras
+    const direcciones = [[0,1],[1,0],[1,1]];
+    palabrasSopa.forEach(pal => {
+        let colocada = false, intentos = 0;
+        while (!colocada && intentos < 200) {
+            intentos++;
+            const dir = direcciones[Math.floor(Math.random()*direcciones.length)];
+            const rf = Math.floor(Math.random()*FILAS);
+            const cf = Math.floor(Math.random()*COLS);
+            let ok = true;
+            for (let k = 0; k < pal.length; k++) {
+                const r = rf + dir[0]*k, c = cf + dir[1]*k;
+                if (r<0||r>=FILAS||c<0||c>=COLS) { ok=false; break; }
+                if (sopaGrid[r][c] !== '' && sopaGrid[r][c] !== pal[k]) { ok=false; break; }
+            }
+            if (ok) {
+                for (let k = 0; k < pal.length; k++) sopaGrid[rf+dir[0]*k][cf+dir[1]*k] = pal[k];
+                colocada = true;
+            }
+        }
+    });
+
+    // Rellenar con letras aleatorias
+    const letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for (let r=0;r<FILAS;r++) for (let c=0;c<COLS;c++)
+        if (!sopaGrid[r][c]) sopaGrid[r][c] = letras[Math.floor(Math.random()*letras.length)];
+
+    // Renderizar tabla
+    const tabla = document.getElementById('sopa-tabla');
+    tabla.innerHTML = '';
+    for (let r=0;r<FILAS;r++) {
+        const tr = document.createElement('tr');
+        for (let c=0;c<COLS;c++) {
+            const td = document.createElement('td');
+            td.textContent = sopaGrid[r][c];
+            td.dataset.r = r; td.dataset.c = c;
+            td.addEventListener('click', () => seleccionarCelda(td, r, c));
+            tr.appendChild(td);
+        }
+        tabla.appendChild(tr);
+    }
+
+    // Renderizar lista de palabras
+    const lista = document.getElementById('palabras-buscar');
+    lista.innerHTML = '';
+    palabrasSopa.forEach(p => {
+        const span = document.createElement('span');
+        span.className = 'palabra-sopa';
+        span.textContent = p;
+        span.id = 'sopa-pal-'+p;
+        lista.appendChild(span);
+    });
+}
+
+function seleccionarCelda(td, r, c) {
+    if (td.classList.contains('encontrada-sopa')) return;
+
+    if (seleccion.length === 0) {
+        td.classList.add('seleccionada');
+        seleccion.push({td,r,c});
+    } else if (seleccion.length === 1) {
+        if (seleccion[0].r === r && seleccion[0].c === c) {
+            seleccion[0].td.classList.remove('seleccionada');
+            seleccion = []; return;
+        }
+        seleccion.push({td,r,c});
+        verificarSopa();
+    }
+}
+
+function verificarSopa() {
+    const [a, b] = seleccion;
+    const dr = Math.sign(b.r - a.r), dc = Math.sign(b.c - a.c);
+    let celdas = [], texto = '';
+    let r = a.r, c = a.c;
+    const pasos = Math.max(Math.abs(b.r-a.r), Math.abs(b.c-a.c));
+    for (let k=0; k<=pasos; k++) {
+        const cel = document.querySelector(`#sopa-tabla td[data-r='${r}'][data-c='${c}']`);
+        if (!cel) { limpiarSeleccion(); return; }
+        celdas.push(cel);
+        texto += sopaGrid[r][c];
+        r += dr; c += dc;
+    }
+    const invertido = texto.split('').reverse().join('');
+    const encontrada = palabrasSopa.find(p => p === texto || p === invertido);
+    if (encontrada && !palabrasHalladas.includes(encontrada)) {
+        celdas.forEach(cel => { cel.classList.add('encontrada-sopa'); cel.classList.remove('seleccionada'); });
+        palabrasHalladas.push(encontrada);
+        const span = document.getElementById('sopa-pal-'+encontrada);
+        if (span) span.classList.add('hallada');
+        if (palabrasHalladas.length === palabrasSopa.length)
+            document.getElementById('sopa-msg').textContent = '🎉 ¡Encontraste todas las palabras!';
+    } else {
+        limpiarSeleccion();
+    }
+    seleccion = [];
+}
+
+function limpiarSeleccion() {
+    seleccion.forEach(s => s.td.classList.remove('seleccionada'));
+    document.querySelectorAll('#sopa-tabla .seleccionada').forEach(el => el.classList.remove('seleccionada'));
+}
+
+iniciarSopa();
+
+// =====================
+// HISTORIAS
+// =====================
+let historias = JSON.parse(localStorage.getItem('historias-alegria') || '[]');
+
+function renderHistorias() {
+    const lista = document.getElementById('historias-lista');
+    lista.innerHTML = '';
+    if (historias.length === 0) {
+        lista.innerHTML = '<p style="opacity:0.5; text-align:center;">Aún no hay historias. ¡Sé el primero!</p>';
+        return;
+    }
+    [...historias].reverse().forEach(h => {
+        const card = document.createElement('div');
+        card.className = 'historia-card';
+        card.innerHTML = `<div class="historia-autor">💛 ${h.autor} — <span style="opacity:0.6;font-size:0.8rem;">${h.fecha}</span></div><p style="margin:0;">${h.texto}</p>`;
+        lista.appendChild(card);
+    });
+}
+
+function publicarHistoria() {
+    const texto = document.getElementById('historia-texto').value.trim();
+    if (!texto) { alert('Escribe tu historia primero 😊'); return; }
+    const autor = localStorage.getItem('usuario') || 'Anónimo';
+    const fecha = new Date().toLocaleDateString('es-CO', {day:'numeric',month:'long',year:'numeric'});
+    historias.push({ autor, texto, fecha });
+    localStorage.setItem('historias-alegria', JSON.stringify(historias));
+    document.getElementById('historia-texto').value = '';
+    renderHistorias();
+}
+
+renderHistorias();
+</script>
+ <script src="script"></script>
+    
+</body>
+</html>

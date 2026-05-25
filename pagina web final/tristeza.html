@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tristeza</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --azul: #4D96FF;
+    --azul-oscuro: #1a4fa0;
+    --lila: #9B89C4;
+    --gris: #8899AA;
+    --fondo: #0d1b2a;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(270deg, #0d1b2a, #1b2a4a, #0f3460, #1a1a3e);
+    background-size: 800% 800%;
+    animation: fondoFluido 20s ease infinite;
+    color: white;
+}
+@keyframes fondoFluido {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.navbar {
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(10px);
+    font-family: 'Fredoka One', cursive;
+}
+.hero { text-align: center; padding: 60px 20px 40px; }
+.emoji-hero {
+    font-size: 100px;
+    display: inline-block;
+    animation: llorar 2s infinite alternate;
+}
+@keyframes llorar {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(10px); }
+}
+.hero h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 3rem;
+    color: var(--azul);
+    text-shadow: 0 0 30px rgba(77,150,255,0.5);
+}
+.seccion {
+    background: rgba(255,255,255,0.07);
+    border-radius: 24px;
+    padding: 30px;
+    margin: 20px auto;
+    max-width: 860px;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.seccion h2 {
+    font-family: 'Fredoka One', cursive;
+    color: var(--azul);
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+}
+.dato-card {
+    background: rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--azul);
+    font-size: 0.97rem;
+    line-height: 1.6;
+}
+.video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.video-grid iframe { width: 100%; height: 200px; border-radius: 14px; border: none; }
+
+/* MEMORIA */
+.memoria-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 380px; margin: auto; }
+.carta {
+    width: 80px; height: 80px; border-radius: 12px;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.2);
+    font-size: 2rem; display: flex; align-items: center;
+    justify-content: center; cursor: pointer;
+    transition: transform 0.3s, background 0.3s; user-select: none;
+}
+.carta:hover { transform: scale(1.08); }
+.carta.volteada { background: rgba(77,150,255,0.3); border-color: var(--azul); }
+.carta.encontrada { background: rgba(107,203,119,0.3); border-color: #6BCB77; cursor: default; }
+#memoria-msg { text-align: center; margin-top: 14px; font-size: 1.1rem; font-weight: 700; color: var(--azul); min-height: 28px; }
+
+/* PALABRAS */
+.palabras-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 16px; }
+.palabra-btn {
+    padding: 10px 18px; border-radius: 50px;
+    border: 2px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.1);
+    color: white; font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.2s;
+}
+.palabra-btn:hover { transform: scale(1.08); }
+.palabra-btn.correcta { background: rgba(107,203,119,0.4); border-color: #6BCB77; }
+.palabra-btn.incorrecta { background: rgba(255,107,53,0.4); border-color: #FF6B35; animation: shake 0.3s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+#palabras-puntaje { text-align: center; font-size: 1.1rem; font-weight: 700; color: var(--azul); margin-top: 10px; }
+
+/* SOPA */
+.sopa-tabla { border-collapse: collapse; margin: auto; font-family: 'Fredoka One', cursive; font-size: 1.1rem; }
+.sopa-tabla td {
+    width: 36px; height: 36px; text-align: center; vertical-align: middle;
+    border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
+    border-radius: 6px; transition: background 0.2s; user-select: none;
+}
+.sopa-tabla td:hover { background: rgba(77,150,255,0.2); }
+.sopa-tabla td.seleccionada { background: rgba(77,150,255,0.5); color: white; }
+.sopa-tabla td.encontrada-sopa { background: rgba(107,203,119,0.5); color: white; }
+.palabras-buscar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+.palabra-sopa { padding: 6px 14px; border-radius: 50px; background: #ffffff1a; font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; }
+.palabra-sopa.hallada { background: #6bcb7766; text-decoration: line-through; }
+
+/* HISTORIA */
+#historia-texto {
+    width: 100%; min-height: 160px;
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(77,150,255,0.4);
+    border-radius: 16px; color: white;
+    font-family: 'Nunito', sans-serif; font-size: 1rem;
+    padding: 16px; resize: vertical; outline: none; transition: border 0.3s;
+}
+#historia-texto:focus { border-color: var(--azul); }
+#historia-texto::placeholder { color: rgba(255,255,255,0.4); }
+.historia-card {
+    background: rgba(255,255,255,0.08); border-radius: 14px;
+    padding: 14px 18px; margin-bottom: 12px;
+    border-left: 4px solid var(--azul);
+    font-size: 0.95rem; line-height: 1.6;
+    animation: aparecer 0.4s ease;
+}
+@keyframes aparecer { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.historia-autor { font-weight: 700; color: var(--azul); margin-bottom: 6px; font-size: 0.9rem; }
+.btn-tristeza {
+    background: linear-gradient(135deg, var(--azul), var(--lila));
+    color: white; font-family: 'Fredoka One', cursive;
+    font-size: 1rem; border: none; border-radius: 50px;
+    padding: 10px 28px; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(77,150,255,0.3);
+}
+.btn-tristeza:hover { transform: scale(1.05); box-shadow: 0 6px 25px rgba(77,150,255,0.5); }
+</style>
+</head>
+<body>
+<nav class="navbar navbar-dark px-3">
+    <a class="navbar-brand" href="emociones.html">← Emociones</a>
+    <span class="ms-auto" id="nombre-nav"></span>
+</nav>
+<div class="hero">
+    <div class="emoji-hero">😢</div>
+    <h1>Estás sintiendo Tristeza</h1>
+    <p style="font-size:1.1rem; opacity:0.85; max-width:500px; margin:auto;">
+        Está bien sentirse triste. La tristeza es una emoción válida que nos ayuda a procesar lo que vivimos.
+    </p>
+</div>
+<script>
+    const nombre = localStorage.getItem("usuario");
+    if (!nombre) window.location.href = "index.html";
+    document.getElementById("nombre-nav").textContent = "👤 " + nombre;
+</script>
+<div class="container pb-5">
+
+<div class="seccion">
+    <h2>🧠 ¿Qué es la Tristeza?</h2>
+    <div class="dato-card"><strong>Definición:</strong> La tristeza es una emoción natural que aparece cuando perdemos algo importante, nos sentimos solos o algo no salió como esperábamos. Es una señal de que algo nos importa.</div>
+    <div class="dato-card"><strong>En el cuerpo:</strong> Cuando estás triste, el cuerpo produce más cortisol. Puedes sentir pesadez, ganas de llorar, falta de energía y deseos de estar solo. Las lágrimas liberan toxinas y alivian la tensión.</div>
+    <div class="dato-card"><strong>¿Por qué es importante?</strong> La tristeza nos permite reflexionar, empatizar con otros y conectar con nuestra profundidad emocional. Sin tristeza, no valoraríamos la alegría.</div>
+    <div class="dato-card"><strong>Dato curioso:</strong> Llorar activa el sistema parasimpático, lo que genera una sensación de alivio y calma después del llanto. ¡Las lágrimas son sanadoras!</div>
+    <div class="dato-card"><strong>Cómo manejarla:</strong> Permítete sentirla sin juzgarte, habla con alguien de confianza, escucha música suave, escribe lo que sientes o date un abrazo. 💙</div>
+</div>
+
+<div class="seccion">
+    <h2>🎬 Videos sobre la Tristeza</h2>
+    <div class="video-grid">
+        <iframe src="https://www.youtube.com/embed/LVdMBjYNTwU?si=s_5CU2odk1pqnIKS" allowfullscreen title="Piano triste relajante"></iframe>
+        <iframe src="https://www.youtube.com/embed/_OPVyJ0PuLY?si=FSuwiOwFEuxHwG_K" allowfullscreen title="Música para sanar"></iframe>
+        <iframe src="https://www.youtube.com/embed/3qoEgprKLjQ?si=3SRqwRSXMeyXPz8H" allowfullscreen title="Cómo manejar la tristeza"></iframe>
+    </div>
+</div>
+
+<div class="seccion">
+    <h2>🃏 Juego: Memoria de Emociones</h2>
+    <p style="opacity:0.8; text-align:center;">Encuentra los pares. ¡Entrena tu mente!</p>
+    <div class="memoria-grid" id="memoria-grid"></div>
+    <div id="memoria-msg"></div>
+    <div class="text-center mt-3"><button class="btn-tristeza" onclick="iniciarMemoria()">🔄 Reiniciar</button></div>
+</div>
+
+<div class="seccion">
+    <h2>✨ Juego: ¿Cuáles expresan tristeza?</h2>
+    <p style="opacity:0.8; text-align:center;">Selecciona solo las palabras relacionadas con la <strong>tristeza</strong>.</p>
+    <div class="palabras-grid" id="palabras-grid"></div>
+    <div id="palabras-puntaje">Puntaje: 0</div>
+    <div class="text-center mt-3"><button class="btn-tristeza" onclick="iniciarPalabras()">🔄 Reiniciar</button></div>
+</div>
+
+<div class="seccion">
+    <h2>🔤 Sopa de Letras</h2>
+    <p style="opacity:0.8; text-align:center;">Encuentra las palabras. Haz clic en la primera y última letra.</p>
+    <div style="overflow-x:auto;"><table class="sopa-tabla" id="sopa-tabla"></table></div>
+    <div class="palabras-buscar" id="palabras-buscar"></div>
+    <div id="sopa-msg" style="text-align:center;margin-top:14px;font-weight:700;color:#4D96FF;min-height:24px;"></div>
+    <div class="text-center mt-3"><button class="btn-tristeza" onclick="iniciarSopa()">🔄 Reiniciar</button></div>
+</div>
+
+<div class="seccion">
+    <h2>📖 Comparte tu Historia de Tristeza</h2>
+    <p style="opacity:0.8;">A veces contar lo que sentimos nos ayuda a sanar. Tu historia puede ayudar a otros a sentirse menos solos.</p>
+    <textarea id="historia-texto" placeholder="Cuéntanos... ¿Qué te puso triste? ¿Cómo lo superaste? ¿Qué aprendiste?"></textarea>
+    <div class="text-center mt-3"><button class="btn-tristeza" onclick="publicarHistoria()">💙 Publicar mi historia</button></div>
+    <div class="historias-lista" id="historias-lista"></div>
+</div>
+
+</div>
+
+<script>
+const emojisMemoria = ['😢','🌧','💙','🌊','🕯','🌙','🍃','🫂'];
+let cartasVolteadas=[], cartasEncontradas=0, bloqueado=false;
+function iniciarMemoria(){
+    const grid=document.getElementById('memoria-grid');
+    document.getElementById('memoria-msg').textContent='';
+    cartasVolteadas=[];cartasEncontradas=0;bloqueado=false;
+    const pares=[...emojisMemoria,...emojisMemoria].sort(()=>Math.random()-0.5);
+    grid.innerHTML='';
+    pares.forEach((emoji,i)=>{
+        const carta=document.createElement('div');
+        carta.className='carta';carta.dataset.emoji=emoji;carta.dataset.index=i;carta.textContent='?';
+        carta.addEventListener('click',()=>voltearCarta(carta));grid.appendChild(carta);
+    });
+}
+function voltearCarta(carta){
+    if(bloqueado||carta.classList.contains('volteada')||carta.classList.contains('encontrada'))return;
+    carta.textContent=carta.dataset.emoji;carta.classList.add('volteada');cartasVolteadas.push(carta);
+    if(cartasVolteadas.length===2){
+        bloqueado=true;const[a,b]=cartasVolteadas;
+        if(a.dataset.emoji===b.dataset.emoji){
+            a.classList.add('encontrada');b.classList.add('encontrada');
+            a.classList.remove('volteada');b.classList.remove('volteada');
+            cartasEncontradas++;cartasVolteadas=[];bloqueado=false;
+            if(cartasEncontradas===emojisMemoria.length)document.getElementById('memoria-msg').textContent='💙 ¡Encontraste todos los pares!';
+        }else{
+            setTimeout(()=>{a.textContent='?';b.textContent='?';a.classList.remove('volteada');b.classList.remove('volteada');cartasVolteadas=[];bloqueado=false;},900);
+        }
+    }
+}
+iniciarMemoria();
+
+const todasPalabras=[
+    {word:'MELANCOLÍA',correcta:true},{word:'ALEGRÍA',correcta:false},
+    {word:'NOSTALGIA',correcta:true},{word:'EUFORIA',correcta:false},
+    {word:'LLANTO',correcta:true},{word:'ENTUSIASMO',correcta:false},
+    {word:'PENA',correcta:true},{word:'GOZO',correcta:false},
+    {word:'AÑORANZA',correcta:true},{word:'JÚBILO',correcta:false},
+    {word:'SOLEDAD',correcta:true},{word:'CELEBRACIÓN',correcta:false},
+];
+let puntajePalabras=0;
+function iniciarPalabras(){
+    puntajePalabras=0;document.getElementById('palabras-puntaje').textContent='Puntaje: 0';
+    const grid=document.getElementById('palabras-grid');grid.innerHTML='';
+    [...todasPalabras].sort(()=>Math.random()-0.5).forEach(p=>{
+        const btn=document.createElement('button');btn.className='palabra-btn';btn.textContent=p.word;
+        btn.addEventListener('click',()=>{
+            if(btn.classList.contains('correcta')||btn.classList.contains('incorrecta'))return;
+            if(p.correcta){btn.classList.add('correcta');puntajePalabras++;document.getElementById('palabras-puntaje').textContent='🏆 Puntaje: '+puntajePalabras;}
+            else{btn.classList.add('incorrecta');setTimeout(()=>btn.classList.remove('incorrecta'),600);}
+        });grid.appendChild(btn);
+    });
+}
+iniciarPalabras();
+
+const palabrasSopa=['TRISTEZA','LLANTO','PENA','SOLEDAD','DOLOR','CALMA','AMOR'];
+const FILAS=10,COLS=10;
+let sopaGrid=[],seleccion=[],palabrasHalladas=[];
+function iniciarSopa(){
+    sopaGrid=Array.from({length:FILAS},()=>Array(COLS).fill(''));
+    seleccion=[];palabrasHalladas=[];document.getElementById('sopa-msg').textContent='';
+    const dirs=[[0,1],[1,0],[1,1]];
+    palabrasSopa.forEach(pal=>{
+        let colocada=false,intentos=0;
+        while(!colocada&&intentos<200){
+            intentos++;const dir=dirs[Math.floor(Math.random()*dirs.length)];
+            const rf=Math.floor(Math.random()*FILAS),cf=Math.floor(Math.random()*COLS);
+            let ok=true;
+            for(let k=0;k<pal.length;k++){
+                const r=rf+dir[0]*k,c=cf+dir[1]*k;
+                if(r<0||r>=FILAS||c<0||c>=COLS){ok=false;break;}
+                if(sopaGrid[r][c]!==''&&sopaGrid[r][c]!==pal[k]){ok=false;break;}
+            }
+            if(ok){for(let k=0;k<pal.length;k++)sopaGrid[rf+dir[0]*k][cf+dir[1]*k]=pal[k];colocada=true;}
+        }
+    });
+    const letras='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for(let r=0;r<FILAS;r++)for(let c=0;c<COLS;c++)if(!sopaGrid[r][c])sopaGrid[r][c]=letras[Math.floor(Math.random()*letras.length)];
+    const tabla=document.getElementById('sopa-tabla');tabla.innerHTML='';
+    for(let r=0;r<FILAS;r++){
+        const tr=document.createElement('tr');
+        for(let c=0;c<COLS;c++){
+            const td=document.createElement('td');td.textContent=sopaGrid[r][c];td.dataset.r=r;td.dataset.c=c;
+            td.addEventListener('click',()=>seleccionarCelda(td,r,c));tr.appendChild(td);
+        }tabla.appendChild(tr);
+    }
+    const lista=document.getElementById('palabras-buscar');lista.innerHTML='';
+    palabrasSopa.forEach(p=>{const span=document.createElement('span');span.className='palabra-sopa';span.textContent=p;span.id='sopa-pal-'+p;lista.appendChild(span);});
+}
+function seleccionarCelda(td,r,c){
+    if(td.classList.contains('encontrada-sopa'))return;
+    if(seleccion.length===0){td.classList.add('seleccionada');seleccion.push({td,r,c});}
+    else if(seleccion.length===1){
+        if(seleccion[0].r===r&&seleccion[0].c===c){seleccion[0].td.classList.remove('seleccionada');seleccion=[];return;}
+        seleccion.push({td,r,c});verificarSopa();
+    }
+}
+function verificarSopa(){
+    const[a,b]=seleccion;const dr=Math.sign(b.r-a.r),dc=Math.sign(b.c-a.c);
+    let celdas=[],texto='';let r=a.r,c=a.c;
+    const pasos=Math.max(Math.abs(b.r-a.r),Math.abs(b.c-a.c));
+    for(let k=0;k<=pasos;k++){
+        const cel=document.querySelector(`#sopa-tabla td[data-r='${r}'][data-c='${c}']`);
+        if(!cel){limpiarSeleccion();return;}celdas.push(cel);texto+=sopaGrid[r][c];r+=dr;c+=dc;
+    }
+    const inv=texto.split('').reverse().join('');
+    const enc=palabrasSopa.find(p=>p===texto||p===inv);
+    if(enc&&!palabrasHalladas.includes(enc)){
+        celdas.forEach(cel=>{cel.classList.add('encontrada-sopa');cel.classList.remove('seleccionada');});
+        palabrasHalladas.push(enc);
+        const span=document.getElementById('sopa-pal-'+enc);if(span)span.classList.add('hallada');
+        if(palabrasHalladas.length===palabrasSopa.length)document.getElementById('sopa-msg').textContent='💙 ¡Encontraste todas las palabras!';
+    }else{limpiarSeleccion();}
+    seleccion=[];
+}
+function limpiarSeleccion(){seleccion.forEach(s=>s.td.classList.remove('seleccionada'));document.querySelectorAll('#sopa-tabla .seleccionada').forEach(el=>el.classList.remove('seleccionada'));}
+iniciarSopa();
+
+let historias=JSON.parse(localStorage.getItem('historias-tristeza')||'[]');
+function renderHistorias(){
+    const lista=document.getElementById('historias-lista');lista.innerHTML='';
+    if(historias.length===0){lista.innerHTML='<p style="opacity:0.5;text-align:center;">Aún no hay historias. ¡Sé el primero!</p>';return;}
+    [...historias].reverse().forEach(h=>{
+        const card=document.createElement('div');card.className='historia-card';
+        card.innerHTML=`<div class="historia-autor">💙 ${h.autor} — <span style="opacity:0.6;font-size:0.8rem;">${h.fecha}</span></div><p style="margin:0;">${h.texto}</p>`;
+        lista.appendChild(card);
+    });
+}
+function publicarHistoria(){
+    const texto=document.getElementById('historia-texto').value.trim();
+    if(!texto){alert('Escribe tu historia primero 😊');return;}
+    const autor=localStorage.getItem('usuario')||'Anónimo';
+    const fecha=new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+    historias.push({autor,texto,fecha});
+    localStorage.setItem('historias-tristeza',JSON.stringify(historias));
+    document.getElementById('historia-texto').value='';renderHistorias();
+}
+renderHistorias();
+</script>
+</body>
+</html>

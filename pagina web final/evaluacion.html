@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación de Emociones</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --alegria:   #FFD700;
+    --asco:      #7CFC00;
+    --calma:     #87CEEB;
+    --tristeza:  #6495ED;
+    --enojo:     #FF4500;
+    --miedo:     #9370DB;
+    --verguenza: #FF69B4;
+    --bg1: #0d0d1a;
+    --bg2: #1a1a2e;
+    --bg3: #16213e;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.13);
+    --text: #e8e8f0;
+    --text-muted: #9494b0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: radial-gradient(ellipse at 20% 20%, #1a0533 0%, #0d0d1a 40%),
+                radial-gradient(ellipse at 80% 80%, #001a33 0%, #0d0d1a 40%);
+    background-blend-mode: screen;
+    background-color: #0d0d1a;
+    min-height: 100vh;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* Partículas de fondo */
+  .bg-particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.08;
+    animation: floatParticle linear infinite;
+  }
+
+  @keyframes floatParticle {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 0.08; }
+    90%  { opacity: 0.08; }
+    100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+  }
+
+  /* NAVBAR */
+  .navbar {
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 12px 28px;
+  }
+  .navbar-brand {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff !important;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .brand-dot { color: var(--alegria); }
+
+  /* ENCABEZADO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 56px 20px 32px;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 100px;
+    padding: 6px 18px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.15;
+    background: linear-gradient(135deg, #fff 30%, var(--text-muted) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  #saludo {
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--alegria), var(--verguenza));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+  .hero-sub {
+    color: var(--text-muted);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  /* TABS DE NAVEGACIÓN */
+  .section-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 0 20px 32px;
+    position: relative;
+    z-index: 1;
+  }
+  .tab-btn {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    padding: 9px 20px;
+    border-radius: 100px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    backdrop-filter: blur(8px);
+  }
+  .tab-btn:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.11);
+    transform: translateY(-2px);
+  }
+  .tab-btn.active {
+    color: #000;
+    border-color: transparent;
+    background: #fff;
+    box-shadow: 0 4px 24px rgba(255,255,255,0.18);
+  }
+
+  /* SECCIONES */
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+
+  /* ─── SECCIÓN: EMOCIONES ─── */
+  .emociones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 18px;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .emocion-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 28px 16px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    text-decoration: none;
+    color: var(--text);
+    position: relative;
+    overflow: hidden;
+  }
+  .emocion-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--card-color, #fff);
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: inherit;
+  }
+  .emocion-card:hover::before { opacity: 0.08; }
+  .emocion-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    border-color: var(--card-color, rgba(255,255,255,0.3));
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35), 0 0 0 1px var(--card-color, transparent);
+  }
+  .emocion-card .carita {
+    font-size: 60px;
+    display: block;
+    margin-bottom: 12px;
+    transition: transform 0.3s;
+    line-height: 1;
+  }
+  .emocion-card:hover .carita { transform: scale(1.2) rotate(-5deg); }
+  .emocion-card .label {
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 1;
+  }
+  .emocion-card .desc {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+    line-height: 1.4;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* colores por emoción */
+  [data-emo="alegria"]   { --card-color: var(--alegria); }
+  [data-emo="asco"]      { --card-color: var(--asco); }
+  [data-emo="calma"]     { --card-color: var(--calma); }
+  [data-emo="tristeza"]  { --card-color: var(--tristeza); }
+  [data-emo="enojo"]     { --card-color: var(--enojo); }
+  [data-emo="miedo"]     { --card-color: var(--miedo); }
+  [data-emo="verguenza"] { --card-color: var(--verguenza); }
+
+  /* ─── SECCIÓN: EVALUACIÓN ─── */
+  .eval-wrapper {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .eval-intro {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    backdrop-filter: blur(10px);
+  }
+  .eval-intro h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .eval-intro p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  /* Preguntas de evaluación */
+  .pregunta-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 24px 28px;
+    margin-bottom: 18px;
+    backdrop-filter: blur(8px);
+    transition: border-color 0.3s;
+  }
+  .pregunta-card:focus-within {
+    border-color: rgba(255,255,255,0.3);
+  }
+  .pregunta-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .pregunta-texto {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .emo-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 100px;
+    margin-bottom: 12px;
+    color: #000;
+  }
+
+  /* Opciones tipo radio visual */
+  .opciones-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .opcion-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .opcion-label:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: rgba(255,255,255,0.25);
+  }
+  .opcion-label input[type="radio"] { display: none; }
+  .opcion-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--glass-border);
+    flex-shrink: 0;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .opcion-label input:checked ~ .opcion-dot {
+    background: #fff;
+    border-color: #fff;
+    box-shadow: 0 0 8px rgba(255,255,255,0.5);
+  }
+  .opcion-label input:checked ~ .opcion-dot::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    background: #0d0d1a;
+    border-radius: 50%;
+  }
+  .opcion-label:has(input:checked) {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.35);
+  }
+
+  /* Escala likert */
+  .likert-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .likert-btn {
+    flex: 1;
+    min-width: 44px;
+    padding: 10px 6px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    color: var(--text-muted);
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .likert-btn:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+  .likert-btn.selected {
+    background: #fff;
+    color: #0d0d1a;
+    border-color: #fff;
+    box-shadow: 0 0 14px rgba(255,255,255,0.25);
+  }
+  .likert-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* Textarea */
+  .eval-textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    color: #fff;
+    padding: 14px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.92rem;
+    resize: vertical;
+    min-height: 90px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .eval-textarea:focus {
+    border-color: rgba(255,255,255,0.4);
+  }
+  .eval-textarea::placeholder { color: var(--text-muted); }
+
+  /* Botón enviar evaluación */
+  .btn-eval-submit {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    background: linear-gradient(135deg, #fff 0%, #c8c8e0 100%);
+    color: #0d0d1a;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 8px;
+  }
+  .btn-eval-submit:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(255,255,255,0.2);
+  }
+
+  /* Resultado evaluación */
+  .resultado-box {
+    display: none;
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 32px;
+    text-align: center;
+    margin-top: 24px;
+    animation: fadeInUp 0.5s ease;
+  }
+  .resultado-box.visible { display: block; }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .resultado-emoji { font-size: 56px; margin-bottom: 12px; }
+  .resultado-titulo { font-size: 1.5rem; font-weight: 900; margin-bottom: 8px; }
+  .resultado-desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+  .barra-puntaje {
+    height: 8px;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.1);
+    margin: 20px 0 6px;
+    overflow: hidden;
+  }
+  .barra-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, #6495ED, #9370DB, #FFD700);
+    width: 0;
+    transition: width 1.2s cubic-bezier(0.22,1,0.36,1);
+  }
+
+  /* ─── SECCIÓN: FORMULARIOS GOOGLE ─── */
+  .forms-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .forms-header {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    backdrop-filter: blur(10px);
+  }
+  .forms-header h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; }
+  .forms-header p  { color: var(--text-muted); font-size: 0.92rem; }
+
+  /* Gestor de formularios */
+  .form-manager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 640px) { .form-manager { grid-template-columns: 1fr; } }
+
+  .form-slot {
+    background: var(--glass);
+    border: 1px dashed var(--glass-border);
+    border-radius: 18px;
+    padding: 22px;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .form-slot.has-form {
+    border-style: solid;
+    border-color: rgba(255,255,255,0.2);
+    cursor: default;
+  }
+  .form-slot:not(.has-form):hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.25);
+  }
+  .slot-emo-icon { font-size: 28px; margin-bottom: 8px; }
+  .slot-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+  }
+  .slot-status {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .slot-add-hint {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    font-size: 1.4rem;
+    color: var(--text-muted);
+    opacity: 0.5;
+  }
+  .slot-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .slot-btn {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.07);
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .slot-btn:hover { background: rgba(255,255,255,0.15); }
+  .slot-btn.danger { color: #ff6b6b; border-color: rgba(255,107,107,0.3); }
+  .slot-btn.danger:hover { background: rgba(255,107,107,0.15); }
+
+  /* Panel agregar formulario */
+  .add-form-panel {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    backdrop-filter: blur(10px);
+    display: none;
+  }
+  .add-form-panel.visible { display: block; animation: fadeInUp 0.3s ease; }
+  .add-form-panel h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 20px; }
+
+  .form-field-group { margin-bottom: 18px; }
+  .form-field-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .form-input {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    color: #fff;
+    padding: 12px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.92rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-input:focus { border-color: rgba(255,255,255,0.4); }
+  .form-input::placeholder { color: var(--text-muted); }
+  select.form-input option { background: #1a1a2e; color: #fff; }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-guardar {
+    flex: 1;
+    padding: 13px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.92rem;
+    background: #fff;
+    color: #0d0d1a;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-guardar:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,255,255,0.15); }
+  .btn-cancelar {
+    padding: 13px 22px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-cancelar:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+
+  /* Vista previa del formulario */
+  .form-preview-area {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    overflow: hidden;
+    display: none;
+  }
+  .form-preview-area.visible { display: block; }
+  .form-preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--glass-border);
+    backdrop-filter: blur(8px);
+  }
+  .form-preview-header span { font-weight: 700; font-size: 0.9rem; }
+  .btn-cerrar-preview {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #fff;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-cerrar-preview:hover { background: rgba(255,255,255,0.18); }
+  .form-preview-area iframe {
+    width: 100%;
+    height: 600px;
+    border: none;
+    display: block;
+  }
+
+  /* Instrucciones */
+  .instrucciones {
+    background: rgba(255,215,0,0.06);
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+  .instrucciones strong { color: var(--alegria); }
+  .instrucciones ol { padding-left: 18px; margin-top: 8px; }
+  .instrucciones li { margin-bottom: 4px; }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 28px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--glass-border);
+    margin-top: 20px;
+  }
+
+  /* Utilidades */
+  @media (max-width: 480px) {
+    .emociones-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Partículas de fondo -->
+<div class="bg-particles" id="particles"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark px-4">
+  <span class="navbar-brand">Emociones<span class="brand-dot">.</span></span>
+  <div class="ms-auto d-flex align-items-center gap-3">
+    <span id="navbar-saludo" style="font-size:0.85rem;color:rgba(255,255,255,0.6);"></span>
+    <a href="index-3.html" class="btn btn-outline-light btn-sm" style="font-weight:700;font-size:0.8rem;">Salir</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">🧠 Inteligencia Emocional</div>
+  <h1>¿Cómo te sientes hoy?</h1>
+  <div id="saludo"></div>
+  <p class="hero-sub">Explora tus emociones · Evalúa tu estado · Comparte tus respuestas</p>
+</div>
+
+<!-- TABS -->
+<div class="section-tabs">
+  <button class="tab-btn active" onclick="switchTab('emociones', this)">🎭 Emociones</button>
+  <button class="tab-btn" onclick="switchTab('evaluacion', this)">📋 Evaluación</button>
+  <button class="tab-btn" onclick="switchTab('formularios', this)">📊 Formularios Google</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL: EMOCIONES
+══════════════════════════════════════════ -->
+<div id="panel-emociones" class="section-panel active">
+  <div class="emociones-grid">
+    <a href="alegria.html" class="emocion-card" data-emo="alegria">
+      <span class="carita">😄</span>
+      <div class="label">Alegría</div>
+      <div class="desc">Felicidad, entusiasmo y bienestar</div>
+    </a>
+    <a href="asco.html" class="emocion-card" data-emo="asco">
+      <span class="carita">🤢</span>
+      <div class="label">Asco</div>
+      <div class="desc">Rechazo o aversión ante algo</div>
+    </a>
+    <a href="calma.html" class="emocion-card" data-emo="calma">
+      <span class="carita">😌</span>
+      <div class="label">Calma</div>
+      <div class="desc">Tranquilidad y serenidad interior</div>
+    </a>
+    <a href="tristeza.html" class="emocion-card" data-emo="tristeza">
+      <span class="carita">😢</span>
+      <div class="label">Tristeza</div>
+      <div class="desc">Melancolía, pérdida o nostalgia</div>
+    </a>
+    <a href="enojo.html" class="emocion-card" data-emo="enojo">
+      <span class="carita">😠</span>
+      <div class="label">Enojo</div>
+      <div class="desc">Frustración o rabia intensa</div>
+    </a>
+    <a href="miedo.html" class="emocion-card" data-emo="miedo">
+      <span class="carita">😨</span>
+      <div class="label">Miedo</div>
+      <div class="desc">Amenaza percibida o incertidumbre</div>
+    </a>
+    <a href="verguenza.html" class="emocion-card" data-emo="verguenza">
+      <span class="carita">😳</span>
+      <div class="label">Vergüenza</div>
+      <div class="desc">Incomodidad ante la mirada ajena</div>
+    </a>
+    <a href="sorpresa.html" class="emocion-card" data-emo="sorpresa">
+      <span class="carita">😯</span>
+      <div class="label">sorpresa</div>
+      <div class="desc">una emocion inesperada que cambia el momento</div>
+    </a>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL: EVALUACIÓN
+══════════════════════════════════════════ -->
+  <div class="eval-wrapper">
+      <div class="eval-intro">
+      <h2>📋 Evaluación de Emociones</h2>
+      <p>Responde con honestidad cada pregunta. No hay respuestas correctas ni incorrectas: este ejercicio busca ayudarte a reconocer y comprender mejor tus estados emocionales.</p>
+    </div>
+
+    <form id="formEval" onsubmit="return false;">
+
+      <!-- P1: Selección -->
+      <div class="pregunta-card">
+        <div class="pregunta-num">Pregunta 01</div>
+        <div class="emo-badge" style="background:var(--alegria);">😄 Alegría</div>
+        <div class="pregunta-texto">¿Con qué frecuencia experimentas momentos de alegría genuina durante la semana?</div>
+        <div class="opciones-group">
+          <label class="opcion-label"><input type="radio" name="p1" value="1"><div class="opcion-dot"></div>Casi nunca (0-1 veces)</label>
+          <label class="opcion-label"><input type="radio" name="p1" value="2"><div class="opcion-dot"></div>Pocas veces (2-3 veces)</label>
+          <label class="opcion-label"><input type="radio" name="p1" value="3"><div class="opcion-dot"></div>Frecuentemente (4-5 veces)</label>
+          <label class="opcion-label"><input type="radio" name="p1" value="4"><div class="opcion-dot"></div>Casi todos los días</label>
+        </div>
+      </div>
+
+      <!-- P2: Likert -->
+      <div class="pregunta-card">
+        <div class="pregunta-num">Pregunta 02</div>
+        <div class="emo-badge" style="background:var(--tristeza);color:#fff;">😢 Tristeza</div>
+        <div class="pregunta-texto">Del 1 al 5, ¿qué tan seguido sientes que la tristeza te impide disfrutar actividades cotidianas?</div>
+        <div class="likert-group" id="likert-p2"></div>
+        <div class="likert-labels"><span>Nunca</span><span>Siempre</span></div>
+        <input type="hidden" name="p2" id="val-p2">
+      </div>
+
+      <!-- P3: Selección -->
+      <div class="pregunta-card">
+        <div class="pregunta-num">Pregunta 03</div>
+        <div class="emo-badge" style="background:var(--enojo);">😠 Enojo</div>
+        <div class="pregunta-texto">Cuando sientes enojo, ¿cuál es tu reacción más común?</div>
+        <div class="opciones-group">
+          <label class="opcion-label"><input type="radio" name="p3" value="1"><div class="opcion-dot"></div>Lo guardo y no digo nada</label>
+          <label class="opcion-label"><input type="radio" name="p3" value="2"><div class="opcion-dot"></div>Lo expreso de forma calmada</label>
+          <label class="opcion-label"><input type="radio" name="p3" value="3"><div class="opcion-dot"></div>Me alejo para calmarme</label>
+          <label class="opcion-label"><input type="radio" name="p3" value="4"><div class="opcion-dot"></div>Lo expreso intensamente en el momento</label>
+        </div>
+      </div>
+
+      <!-- P4: Likert -->
+      <div class="pregunta-card">
+        <div class="pregunta-num">Pregunta 04</div>
+        <div class="emo-badge" style="background:var(--miedo);color:#fff;">😨 Miedo</div>
+        <div class="pregunta-texto">Del 1 al 5, ¿qué tan frecuente es que el miedo o la ansiedad interfieran con tus decisiones?</div>
+        <div class="likert-group" id="likert-p4"></div>
+        <div class="likert-labels"><span>Nunca</span><span>Siempre</span></div>
+        <input type="hidden" name="p4" id="val-p4">
+      </div>
+
+      <!-- P5: Selección -->
+      <div class="pregunta-card">
+        <div class="pregunta-num">Pregunta 05</div>
+        <div class="emo-badge" style="background:var(--asco);">🤢 Asco</div>
+        <div class="pregunta-texto">¿En qué situaciones sueles sentir asco o rechazo con mayor intensidad?</div>
+        <div class="opciones-group">
+          <label class="opcion-label"><input type="radio" name="p5" value="1"><div class="opcion-dot"></div>Ante situaciones injustas o inmorales</label>
+          <label class="opcion-label"><input type="radio" name="p5" value="2"><div class="opcion-dot"></div>Ante estímulos físicos (olores, comida, etc.)</label>
+          <label class="opcion-label"><input type="radio" name="p5" value="3"><div class="opcion-dot"></div>Ante comportamientos de otras personas</label>
+          <label class="opcion-label"><input type="radio" name="p5" value="4"><div class="opcion-dot"></div>Rara vez siento asco</label>
+        </div>
+      </div>
+
+      <!-- P6: Likert -->
+      <div class="pregunta-card">
+        <div class="pregunta-num">Pregunta 06</div>
+        <div class="emo-badge" style="background:var(--calma);">😌 Calma</div>
+        <div class="pregunta-texto">Del 1 al 5, ¿qué tan fácil te resulta alcanzar un estado de calma cuando estás estresado/a?</div>
+        <div class="likert-group" id="likert-p6"></div>
+        <div class="likert-labels"><span>Muy difícil</span><span>Muy fácil</span></div>
+        <input type="hidden" name="p6" id="val-p6">
+      </div>
+
+      <!-- P7: Selección -->
+      <div class="pregunta-card">
+        <div class="pregunta-num">Pregunta 07</div>
+        <div class="emo-badge" style="background:var(--verguenza);">😳 Vergüenza</div>
+        <div class="pregunta-texto">¿Cómo afecta la vergüenza tu disposición a participar en situaciones sociales?</div>
+        <div class="opciones-group">
+          <label class="opcion-label"><input type="radio" name="p7" value="1"><div class="opcion-dot"></div>Me paraliza, prefiero evitar esas situaciones</label>
+          <label class="opcion-label"><input type="radio" name="p7" value="2"><div class="opcion-dot"></div>Me incomoda pero igual participo</label>
+          <label class="opcion-label"><input type="radio" name="p7" value="3"><div class="opcion-dot"></div>La supero rápidamente</label>
+          <label class="opcion-label"><input type="radio" name="p7" value="4"><div class="opcion-dot"></div>Casi no la experimento</label>
+        </div>
+      </div>
+
+      <!-- P8: Texto libre -->
+      <div class="pregunta-card">
+        <div class="pregunta-num">Pregunta 08</div>
+        <div class="emo-badge" style="background:linear-gradient(90deg,var(--alegria),var(--verguenza));color:#000;">🌈 General</div>
+        <div class="pregunta-texto">¿Qué emoción sientes con mayor frecuencia últimamente y por qué crees que es así?</div>
+        <textarea class="eval-textarea" name="p8" placeholder="Escribe tu respuesta aquí..."></textarea>
+      </div>
+
+      <!-- P9: Selección múltiple temática -->
+      <div class="pregunta-card">
+        <div class="pregunta-num">Pregunta 09</div>
+        <div class="emo-badge" style="background:rgba(255,255,255,0.15);">🧩 Reconocimiento</div>
+        <div class="pregunta-texto">¿Cuáles de las siguientes afirmaciones describen mejor tu relación con tus emociones?</div>
+        <div class="opciones-group">
+          <label class="opcion-label"><input type="radio" name="p9" value="1"><div class="opcion-dot"></div>Identifico mis emociones fácilmente</label>
+          <label class="opcion-label"><input type="radio" name="p9" value="2"><div class="opcion-dot"></div>A veces me cuesta saber qué estoy sintiendo</label>
+          <label class="opcion-label"><input type="radio" name="p9" value="3"><div class="opcion-dot"></div>Prefiero no pensar en mis emociones</label>
+          <label class="opcion-label"><input type="radio" name="p9" value="4"><div class="opcion-dot"></div>Estoy trabajando para comprenderlas mejor</label>
+        </div>
+      </div>
+
+      <!-- P10: Texto libre -->
+      <div class="pregunta-card">
+        <div class="pregunta-num">Pregunta 10</div>
+        <div class="emo-badge" style="background:rgba(255,255,255,0.15);">💬 Reflexión</div>
+        <div class="pregunta-texto">¿Qué estrategia usas habitualmente para manejar emociones difíciles como el enojo, la tristeza o el miedo?</div>
+        <textarea class="eval-textarea" name="p10" placeholder="Cuéntanos tu estrategia personal..."></textarea>
+      </div>
+
+      <button type="button" class="btn-eval-submit" onclick="calcularResultado()">
+        ✨ Ver mi resultado
+      </button>
+    </form>
+
+    <!-- Resultado -->
+    <div class="resultado-box" id="resultado">
+      <div class="resultado-emoji" id="res-emoji"></div>
+      <div class="resultado-titulo" id="res-titulo"></div>
+      <div class="barra-puntaje"><div class="barra-fill" id="res-barra"></div></div>
+      <div style="text-align:right;font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;" id="res-pts"></div>
+      <div class="resultado-desc" id="res-desc"></div>
+      <button onclick="resetEval()" style="margin-top:20px;padding:10px 24px;border-radius:10px;border:1px solid var(--glass-border);background:transparent;color:#fff;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;">🔄 Repetir evaluación</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL: FORMULARIOS GOOGLE
+══════════════════════════════════════════ -->
+<div id="panel-formularios" class="section-panel">
+  <div class="forms-wrapper">
+
+    <div class="forms-header">
+      <h2>📊 Formularios de Google</h2>
+      <p>Anexa formularios de Google Forms a cada emoción para recopilar respuestas de tus estudiantes o participantes.</p>
+    </div>
+
+    <div class="instrucciones">
+      <strong>¿Cómo obtener el enlace para insertar?</strong>
+      <ol>
+        <li>Abre tu formulario en <strong>Google Forms</strong></li>
+        <li>Haz clic en <strong>Enviar</strong> (botón superior derecho)</li>
+        <li>Selecciona el ícono de <strong>&lt;&gt; (Insertar)</strong></li>
+        <li>Copia la <strong>URL del src</strong> del código iframe (empieza con <em>https://docs.google.com/forms/d/e/…/viewform?embedded=true</em>)</li>
+        <li>Pégala en el campo "URL del formulario" abajo</li>
+      </ol>
+    </div>
+
+    <!-- Gestor de slots -->
+    <div class="form-manager" id="formManager"></div>
+
+    <!-- Panel agregar -->
+    <div class="add-form-panel" id="addFormPanel">
+      <h3>➕ Añadir formulario</h3>
+      <div class="form-field-group">
+        <label class="form-field-label">Emoción asociada</label>
+        <select class="form-input" id="inp-emo">
+          <option value="">— Selecciona una emoción —</option>
+          <option value="alegria">😄 Alegría</option>
+          <option value="asco">🤢 Asco</option>
+          <option value="calma">😌 Calma</option>
+          <option value="tristeza">😢 Tristeza</option>
+          <option value="enojo">😠 Enojo</option>
+          <option value="miedo">😨 Miedo</option>
+          <option value="verguenza">😳 Vergüenza</option>
+          <option value="sorpresa">😯 sorpresa</option>
+        </select>
+      </div>
+      <div class="form-field-group">
+        <label class="form-field-label">Título del formulario</label>
+        <input class="form-input" type="text" id="inp-titulo" placeholder="Ej: Evaluación de Alegría — Grupo 3A">
+      </div>
+      <div class="form-field-group">
+        <label class="form-field-label">URL del formulario (src del iframe)</label>
+        <input class="form-input" type="url" id="inp-url" placeholder="https://docs.google.com/forms/d/e/.../viewform?embedded=true">
+      </div>
+      <div class="form-actions">
+        <button class="btn-guardar" onclick="guardarForm()">💾 Guardar formulario</button>
+        <button class="btn-cancelar" onclick="cerrarPanel()">Cancelar</button>
+      </div>
+      <div id="form-error" style="color:#ff6b6b;font-size:0.83rem;margin-top:10px;display:none;"></div>
+    </div>
+
+    <!-- Vista previa iframe -->
+    <div class="form-preview-area" id="formPreview">
+      <div class="form-preview-header">
+        <span id="preview-titulo">Formulario</span>
+        <button class="btn-cerrar-preview" onclick="cerrarPreview()">✕ Cerrar</button>
+      </div>
+      <iframe id="preview-iframe" src="" loading="lazy" allow="camera; microphone"></iframe>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  Hecho con ❤️ para explorar el mundo emocional · <span id="year"></span>
+</footer>
+
+<script>
+/* ─── INIT ─── */
+const EMOCIONES = {
+  alegria:   { emoji: '😄', color: '#FFD700', label: 'Alegría' },
+  asco:      { emoji: '🤢', color: '#7CFC00', label: 'Asco' },
+  calma:     { emoji: '😌', color: '#87CEEB', label: 'Calma' },
+  tristeza:  { emoji: '😢', color: '#6495ED', label: 'Tristeza' },
+  enojo:     { emoji: '😠', color: '#FF4500', label: 'Enojo' },
+  miedo:     { emoji: '😨', color: '#9370DB', label: 'Miedo' },
+  verguenza: { emoji: '😳', color: '#FF69B4', label: 'Vergüenza' },
+   sorpresa: { emoji: '😯', color: '#FF69B4', label: 'sorpresa' },
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Usuario
+  const nombre = localStorage.getItem('usuario') || 'Visitante';
+  document.getElementById('saludo').textContent = '¡Hola, ' + nombre + '! 👋';
+  document.getElementById('navbar-saludo').textContent = nombre;
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Partículas
+  crearParticulas();
+
+  // Likert scales
+  crearLikert('likert-p2', 'val-p2', 5);
+  crearLikert('likert-p4', 'val-p4', 5);
+  crearLikert('likert-p6', 'val-p6', 5);
+
+  // Gestor de formularios
+  renderFormManager();
+});
+
+/* ─── TABS ─── */
+function switchTab(nombre, btn) {
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + nombre).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ─── PARTÍCULAS ─── */
+function crearParticulas() {
+  const container = document.getElementById('particles');
+  const colores = Object.values(EMOCIONES).map(e => e.color);
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 20 + Math.random() * 60;
+    const color = colores[Math.floor(Math.random() * colores.length)];
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      background:${color};
+      animation-duration:${10 + Math.random()*20}s;
+      animation-delay:${Math.random()*15}s;
+    `;
+    container.appendChild(p);
+  }
+}
+
+/* ─── LIKERT ─── */
+function crearLikert(containerId, hiddenId, max) {
+  const c = document.getElementById(containerId);
+  for (let i = 1; i <= max; i++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'likert-btn';
+    btn.textContent = i;
+    btn.dataset.val = i;
+    btn.addEventListener('click', () => {
+      c.querySelectorAll('.likert-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById(hiddenId).value = i;
+    });
+    c.appendChild(btn);
+  }
+}
+
+/* ─── EVALUACIÓN ─── */
+function calcularResultado() {
+  const form = document.getElementById('formEval');
+  const datos = new FormData(form);
+
+  let puntaje = 0;
+  let respondidas = 0;
+
+  // Preguntas de opción (p1,p3,p5,p7,p9)
+  ['p1','p3','p5','p7','p9'].forEach(k => {
+    const v = parseInt(datos.get(k));
+    if (v) { puntaje += v; respondidas++; }
+  });
+
+  // Preguntas likert (p2,p4,p6)
+  ['p2','p4','p6'].forEach(k => {
+    const v = parseInt(datos.get(k));
+    if (v) { puntaje += v; respondidas++; }
+  });
+
+  // Texto libre (p8, p10)
+  ['p8','p10'].forEach(k => {
+    const v = datos.get(k);
+    if (v && v.trim().length > 10) { puntaje += 3; respondidas++; }
+  });
+
+  if (respondidas < 6) {
+    alert('Por favor responde al menos 6 preguntas para ver tu resultado.');
+    return;
+  }
+
+  const maxPts = 47;
+  const pct = Math.round((puntaje / maxPts) * 100);
+
+  let emoji, titulo, desc;
+  if (pct >= 80) {
+    emoji = '🌟'; titulo = 'Excelente conciencia emocional';
+    desc = 'Tienes una gran capacidad para reconocer y gestionar tus emociones. Tu inteligencia emocional es una fortaleza que beneficia tanto tus relaciones como tu bienestar personal. ¡Sigue cultivándola!';
+  } else if (pct >= 60) {
+    emoji = '💡'; titulo = 'Buena gestión emocional';
+    desc = 'Reconoces bien tus emociones y en general logras manejarlas de forma saludable. Hay algunas áreas donde puedes seguir creciendo, como el manejo del miedo o la tristeza.';
+  } else if (pct >= 40) {
+    emoji = '🌱'; titulo = 'En proceso de desarrollo';
+    desc = 'Estás en un camino de autoconocimiento. A veces las emociones pueden ser difíciles de gestionar, pero reconocerlas es el primer paso. Considera practicar técnicas de regulación emocional.';
+  } else {
+    emoji = '🤝'; titulo = 'Oportunidad de aprendizaje';
+    desc = 'Tus emociones pueden sentirse abrumadoras a veces. Te sugerimos explorar recursos de apoyo emocional, hablar con alguien de confianza o un profesional. Reconocer que necesitamos ayuda es un acto de valentía.';
+  }
+
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-titulo').textContent = titulo;
+  document.getElementById('res-desc').textContent = desc;
+  document.getElementById('res-pts').textContent = puntaje + ' / ' + maxPts + ' puntos (' + pct + '%)';
+
+  const box = document.getElementById('resultado');
+  box.classList.add('visible');
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  setTimeout(() => {
+    document.getElementById('res-barra').style.width = pct + '%';
+  }, 200);
+}
+
+function resetEval() {
+  document.getElementById('formEval').reset();
+  document.querySelectorAll('.likert-btn').forEach(b => b.classList.remove('selected'));
+  ['val-p2','val-p4','val-p6'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('resultado').classList.remove('visible');
+  document.getElementById('res-barra').style.width = '0';
+}
+
+/* ─── FORMULARIOS GOOGLE ─── */
+let formsData = JSON.parse(localStorage.getItem('gforms') || '[]');
+// formsData = [{ emo, titulo, url }]
+
+function renderFormManager() {
+  const container = document.getElementById('formManager');
+  const eKeys = Object.keys(EMOCIONES);
+  container.innerHTML = '';
+
+  eKeys.forEach(key => {
+    const info = EMOCIONES[key];
+    const saved = formsData.find(f => f.emo === key);
+    const slot = document.createElement('div');
+    slot.className = 'form-slot' + (saved ? ' has-form' : '');
+
+    if (saved) {
+      slot.innerHTML = `
+        <div class="slot-emo-icon">${info.emoji}</div>
+        <div class="slot-title">${info.label}</div>
+        <div class="slot-status" style="color:#7fff7f;">✓ ${saved.titulo}</div>
+        <div class="slot-actions">
+          <button class="slot-btn" onclick="verForm('${key}')">👁 Ver formulario</button>
+          <button class="slot-btn danger" onclick="eliminarForm('${key}')">🗑 Eliminar</button>
+        </div>`;
+    } else {
+      slot.innerHTML = `
+        <div class="slot-emo-icon">${info.emoji}</div>
+        <div class="slot-title">${info.label}</div>
+        <div class="slot-status">Sin formulario anexado</div>
+        <span class="slot-add-hint">＋</span>`;
+      slot.addEventListener('click', () => abrirPanel(key));
+    }
+    container.appendChild(slot);
+  });
+}
+
+function abrirPanel(emoPreselect) {
+  const panel = document.getElementById('addFormPanel');
+  panel.classList.add('visible');
+  document.getElementById('inp-emo').value = emoPreselect || '';
+  document.getElementById('inp-titulo').value = '';
+  document.getElementById('inp-url').value = '';
+  document.getElementById('form-error').style.display = 'none';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function cerrarPanel() {
+  document.getElementById('addFormPanel').classList.remove('visible');
+}
+
+function guardarForm() {
+  const emo   = document.getElementById('inp-emo').value.trim();
+  const titulo = document.getElementById('inp-titulo').value.trim();
+  const url   = document.getElementById('inp-url').value.trim();
+  const errBox = document.getElementById('form-error');
+
+  if (!emo || !titulo || !url) {
+    errBox.textContent = 'Por favor completa todos los campos.';
+    errBox.style.display = 'block';
+    return;
+  }
+  if (!url.includes('docs.google.com/forms')) {
+    errBox.textContent = 'La URL debe ser de Google Forms (docs.google.com/forms/…).';
+    errBox.style.display = 'block';
+    return;
+  }
+
+  // Eliminar si ya existe esa emoción
+  formsData = formsData.filter(f => f.emo !== emo);
+  formsData.push({ emo, titulo, url });
+  localStorage.setItem('gforms', JSON.stringify(formsData));
+
+  cerrarPanel();
+  cerrarPreview();
+  renderFormManager();
+}
+
+function eliminarForm(emo) {
+  if (!confirm('¿Eliminar el formulario de ' + EMOCIONES[emo].label + '?')) return;
+  formsData = formsData.filter(f => f.emo !== emo);
+  localStorage.setItem('gforms', JSON.stringify(formsData));
+  cerrarPreview();
+  renderFormManager();
+}
+
+function verForm(emo) {
+  const saved = formsData.find(f => f.emo === emo);
+  if (!saved) return;
+  const preview = document.getElementById('formPreview');
+  document.getElementById('preview-titulo').textContent = EMOCIONES[emo].emoji + ' ' + saved.titulo;
+  document.getElementById('preview-iframe').src = saved.url;
+  preview.classList.add('visible');
+  preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function cerrarPreview() {
+  const preview = document.getElementById('formPreview');
+  preview.classList.remove('visible');
+  document.getElementById('preview-iframe').src = '';
+}
+</script>
+
+</body>
+</html>

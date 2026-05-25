@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miedo - Gestión Emocional</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(270deg, #0d0d0d, #1a0533, #0a1628, #1c0a3a);
+    background-size: 800% 800%;
+    animation: fondoFluido 18s ease infinite;
+    color: white;
+    overflow-x: hidden;
+}
+@keyframes fondoFluido {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.particula {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(150, 0, 255, 0.3);
+    animation: flotar linear infinite;
+    pointer-events: none;
+}
+@keyframes flotar {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+}
+
+.navbar {
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(10px);
+    padding: 12px 24px;
+}
+
+.emoji-principal {
+    font-size: 120px;
+    display: block;
+    animation: temblor 0.8s ease infinite alternate;
+    filter: drop-shadow(0 0 30px rgba(150, 0, 255, 0.7));
+}
+@keyframes temblor {
+    0% { transform: translateX(-3px) rotate(-2deg); }
+    100% { transform: translateX(3px) rotate(2deg); }
+}
+
+.tarjeta {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(150, 0, 255, 0.3);
+    border-radius: 24px;
+    padding: 30px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 40px rgba(100, 0, 200, 0.2);
+    transition: transform 0.3s;
+}
+.tarjeta:hover {
+    transform: translateY(-5px);
+}
+
+.consejo {
+    background: rgba(150, 0, 255, 0.1);
+    border-left: 4px solid #9400ff;
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px;
+    margin: 10px 0;
+    font-size: 15px;
+    transition: background 0.3s;
+}
+.consejo:hover {
+    background: rgba(150, 0, 255, 0.2);
+}
+
+.btn-volver, .btn-jugar {
+    background: linear-gradient(135deg, #4a0080, #9400ff);
+    border: none;
+    border-radius: 30px;
+    padding: 12px 32px;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    display: inline-block;
+    margin: 8px;
+}
+.btn-volver:hover, .btn-jugar:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(148, 0, 255, 0.6);
+    color: white;
+}
+
+h2 { color: #c060ff; font-weight: 700; }
+h3 { color: #d4a0ff; font-weight: 600; }
+
+/* Juegos y actividades */
+.juego-card {
+    background: rgba(0,0,0,0.4);
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: pointer;
+    border: 1px solid rgba(150,0,255,0.2);
+    height: 100%;
+}
+.juego-card:hover {
+    transform: translateY(-8px);
+    border-color: #9400ff;
+    background: rgba(150,0,255,0.1);
+}
+.juego-icono {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 12px;
+}
+.juego-titulo {
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+.juego-desc {
+    font-size: 13px;
+    color: #bbb;
+}
+
+/* Modal para juegos */
+.modal-contenido {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.9);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+.modal-contenido.active {
+    display: flex;
+}
+.modal-inner {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border-radius: 28px;
+    max-width: 700px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 28px;
+    position: relative;
+    border: 2px solid #9400ff;
+}
+.cerrar-modal {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #fff;
+    background: none;
+    border: none;
+}
+.cerrar-modal:hover { color: #ff66cc; }
+
+/* Video section */
+.video-container {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    margin-bottom: 15px;
+}
+.video-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 16px;
+}
+
+/* Test interactivo */
+.opcion-test {
+    background: rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin: 8px 0;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.opcion-test:hover {
+    background: rgba(148,0,255,0.3);
+}
+.opcion-test.selected {
+    background: #9400ff;
+    color: white;
+}
+.resultado-test {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 16px;
+    background: rgba(0,0,0,0.5);
+    display: none;
+}
+
+/* Respiración guiada */
+.respiracion-anim {
+    width: 120px;
+    height: 120px;
+    background: rgba(148,0,255,0.3);
+    border-radius: 50%;
+    margin: 20px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+.respiracion-anim.crecer {
+    transform: scale(1.5);
+    background: rgba(148,0,255,0.6);
+}
+
+/* Grids */
+.grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+}
+.mt-4 { margin-top: 24px; }
+.mb-4 { margin-bottom: 24px; }
+.text-center { text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- Partículas -->
+<script>
+    for (let i = 0; i < 28; i++) {
+        const p = document.createElement('div');
+        p.classList.add('particula');
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.animationDuration = (4 + Math.random() * 10) + 's';
+        p.style.animationDelay = (Math.random() * 8) + 's';
+        p.style.width = p.style.height = (3 + Math.random() * 10) + 'px';
+        document.body.appendChild(p);
+    }
+</script>
+
+<nav class="navbar navbar-dark px-3">
+    <a class="navbar-brand" href="emociones.html">← Volver a Emociones</a>
+    <span class="ms-auto" id="nombre-nav"></span>
+</nav>
+
+<div class="text-center mt-5 px-3">
+    <span class="emoji-principal">😨</span>
+    <h1 class="mt-3 mb-1">Sientes <span style="color:#c060ff">Miedo</span></h1>
+    <p class="text-white-50 mb-4">El miedo es una señal. Tu cuerpo está tratando de protegerte. Aprende a gestionarlo.</p>
+
+    <!-- Tarjeta principal consejos -->
+    <div class="tarjeta mb-5">
+        <h2 class="mb-3">🌙 ¿Qué puedes hacer?</h2>
+        <div class="consejo">🌬️ <strong>Respira profundo</strong> — inhala 4 segundos, sostén 4, exhala 4. Tu sistema nervioso se calma.</div>
+        <div class="consejo">💡 <strong>Nombra el miedo</strong> — ¿a qué exactamente le temes? Ponerle nombre le quita poder.</div>
+        <div class="consejo">🤝 <strong>Busca compañía</strong> — estar con alguien de confianza reduce la intensidad del miedo.</div>
+        <div class="consejo">🧠 <strong>Recuerda momentos difíciles que superaste</strong> — ya has sobrevivido cosas antes.</div>
+        <div class="mt-4 p-3 rounded" style="background:rgba(150,0,255,0.08); border:1px solid rgba(150,0,255,0.2);">
+            <p class="mb-0" style="font-size:14px; color:#ccc;">💜 El miedo es humano y válido. No tienes que enfrentarlo solo/a. Pedir ayuda es valiente.</p>
+        </div>
+    </div>
+
+    <!-- SECCIÓN: EJERCICIO DE RESPIRACIÓN GUIADA -->
+    <div class="tarjeta mb-5">
+        <h3>🧘‍♀️ Ejercicio de Respiración Antimiedo</h3>
+        <p>Toca el círculo y respira conmigo: Inhala cuando crece, exhala cuando vuelve</p>
+        <div id="respiracionBtn" class="respiracion-anim">
+            🌬️
+        </div>
+        <p id="mensajeRespiracion" class="text-white-50 mt-2">Haz clic en el círculo para iniciar 3 respiraciones</p>
+    </div>
+
+    <!-- SECCIÓN: JUEGOS INTERACTIVOS -->
+    <h2 class="mb-4">🎮 Actividades y Juegos</h2>
+    <div class="grid-2 mb-5">
+        <div class="juego-card" onclick="abrirJuego('testMiedo')">
+            <span class="juego-icono">📝</span>
+            <div class="juego-titulo">¿Qué tan fuerte es tu miedo?</div>
+            <div class="juego-desc">Test interactivo para identificar y medir tu miedo</div>
+        </div>
+        <div class="juego-card" onclick="abrirJuego('cajaMiedos')">
+            <span class="juego-icono">📦</span>
+            <div class="juego-titulo">La Caja de los Miedos</div>
+            <div class="juego-desc">Escribe tu miedo y aprende a enfrentarlo</div>
+        </div>
+        <div class="juego-card" onclick="abrirJuego('valentia')">
+            <span class="juego-icono">🦁</span>
+            <div class="juego-titulo">Mi Máscara de Valentía</div>
+            <div class="juego-desc">Dibuja y describe tu versión valiente</div>
+        </div>
+        <div class="juego-card" onclick="abrirJuego('afirmaciones')">
+            <span class="juego-icono">💪</span>
+            <div class="juego-titulo">Afirmaciones Anti-miedo</div>
+            <div class="juego-desc">Genera frases positivas para calmar el miedo</div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN: VIDEOS RECOMENDADOS -->
+    <h2 class="mb-4">🎥 Videos para entender el Miedo</h2>
+    <div class="grid-2 mb-5">
+        <div class="tarjeta">
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/qQurJX07Vew?si=wjibc1HqhO9FWio8" title="¿Qué es el miedo?" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <h4>🧠 ¿Qué es el miedo?</h4>
+            <p class="small">Entiende cómo funciona el miedo en tu cerebro</p>
+        </div>
+        <div class="tarjeta">
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/vN81X6LjFgQ?si=ICkbxnSJUKdReWjd" title="Técnica para calmar la ansiedad" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <h4>🌿 Respiración para calmar el miedo</h4>
+            <p class="small">Ejercicio guiado de 5 minutos</p>
+        </div>
+        <div class="tarjeta">
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/IL7aKalhMB4?si=aR1HORFot54dujll" title="Cómo superar el miedo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <h4>⚡ Supera tus miedos</h4>
+            <p class="small">Consejos prácticos para enfrentar el miedo</p>
+        </div>
+        <div class="tarjeta">
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/IShkpOm63gg?si=Qu7MRwxoU3JBGe8P" title="Mindfulness para el miedo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <h4>🧘 Meditación guiada</h4>
+            <p class="small">10 minutos de calma para el miedo</p>
+        </div>
+    </div>
+
+    <a href="emociones.html" class="btn-volver">Volver al inicio</a>
+    <br><br>
+</div>
+
+<!-- MODAL PARA JUEGOS -->
+<div id="modalJuego" class="modal-contenido">
+    <div class="modal-inner">
+        <button class="cerrar-modal" onclick="cerrarModal()">✖</button>
+        <div id="contenidoJuego"></div>
+    </div>
+</div>
+
+<script>
+    const nombre = localStorage.getItem("usuario");
+    if (!nombre) window.location.href = "index.html";
+    document.getElementById("nombre-nav").textContent = "👤 " + nombre;
+
+    // ---------- RESPIRACIÓN GUIADA ----------
+    let respiracionActiva = false;
+    let paso = 0;
+    let intervalo = null;
+    const circulo = document.getElementById('respiracionBtn');
+    const msgResp = document.getElementById('mensajeRespiracion');
+    
+    function iniciarRespiracion() {
+        if (intervalo) clearInterval(intervalo);
+        respiracionActiva = true;
+        paso = 0;
+        msgResp.textContent = "Inhala profundamente... 🌬️";
+        circulo.classList.add('crecer');
+        intervalo = setInterval(() => {
+            paso++;
+            if (paso === 4) {
+                msgResp.textContent = "Mantén el aire... 🧘";
+            } else if (paso === 7) {
+                msgResp.textContent = "Exhala suavemente... 🌊";
+                circulo.classList.remove('crecer');
+            } else if (paso === 11) {
+                msgResp.textContent = "Inhala de nuevo... 🌀";
+                circulo.classList.add('crecer');
+            } else if (paso === 15) {
+                msgResp.textContent = "Mantén...";
+            } else if (paso === 18) {
+                msgResp.textContent = "Exhala todo el aire... ✨";
+                circulo.classList.remove('crecer');
+            } else if (paso === 22) {
+                clearInterval(intervalo);
+                msgResp.textContent = "¡Muy bien! Respiración completa. Repite si lo necesitas 🌟";
+                circulo.classList.remove('crecer');
+                intervalo = null;
+                respiracionActiva = false;
+            }
+        }, 1100);
+    }
+    circulo.addEventListener('click', () => {
+        if (intervalo) clearInterval(intervalo);
+        iniciarRespiracion();
+    });
+
+    // ---------- JUEGOS MODAL ----------
+    function abrirJuego(tipo) {
+        const modal = document.getElementById('modalJuego');
+        const contenedor = document.getElementById('contenidoJuego');
+        modal.classList.add('active');
+        
+        if (tipo === 'testMiedo') {
+            contenedor.innerHTML = `
+                <h3>📝 Test: ¿Qué tan fuerte es tu miedo?</h3>
+                <p>Responde con honestidad para reflexionar</p>
+                <div id="preguntasTest">
+                    <div class="opcion-test" data-pregunta="1" data-puntaje="0">1. ¿El miedo te impide hacer cosas que quieres? <br> <small>Nunca</small></div>
+                    <div class="opcion-test" data-pregunta="1" data-puntaje="1">1. ¿El miedo te impide hacer cosas que quieres? <br> <small>A veces</small></div>
+                    <div class="opcion-test" data-pregunta="1" data-puntaje="2">1. ¿El miedo te impide hacer cosas que quieres? <br> <small>Frecuentemente</small></div>
+                    <div class="opcion-test" data-pregunta="1" data-puntaje="3">1. ¿El miedo te impide hacer cosas que quieres? <br> <small>Siempre</small></div>
+                    
+                    <div class="opcion-test" data-pregunta="2" data-puntaje="0">2. ¿Sientes miedo sin una razón clara? <br> <small>Casi nunca</small></div>
+                    <div class="opcion-test" data-pregunta="2" data-puntaje="1">2. ¿Sientes miedo sin una razón clara? <br> <small>A veces</small></div>
+                    <div class="opcion-test" data-pregunta="2" data-puntaje="2">2. ¿Sientes miedo sin una razón clara? <br> <small>Frecuentemente</small></div>
+                    <div class="opcion-test" data-pregunta="2" data-puntaje="3">2. ¿Sientes miedo sin una razón clara? <br> <small>Siempre</small></div>
+                    
+                    <div class="opcion-test" data-pregunta="3" data-puntaje="0">3. Cuando sientes miedo, ¿puedes calmarte solo/a? <br> <small>Sí, fácilmente</small></div>
+                    <div class="opcion-test" data-pregunta="3" data-puntaje="1">3. Cuando sientes miedo, ¿puedes calmarte solo/a? <br> <small>A veces</small></div>
+                    <div class="opcion-test" data-pregunta="3" data-puntaje="2">3. Cuando sientes miedo, ¿puedes calmarte solo/a? <br> <small>Con dificultad</small></div>
+                    <div class="opcion-test" data-pregunta="3" data-puntaje="3">3. Cuando sientes miedo, ¿puedes calmarte solo/a? <br> <small>Casi nunca</small></div>
+                </div>
+                <button class="btn-jugar mt-3" onclick="calcularTestMiedo()">Ver resultado</button>
+                <div id="resultadoTestMiedo" class="resultado-test"></div>
+            `;
+            // Asignar eventos a opciones
+            setTimeout(() => {
+                document.querySelectorAll('#preguntasTest .opcion-test').forEach(el => {
+                    el.addEventListener('click', function() {
+                        const pregunta = this.dataset.pregunta;
+                        document.querySelectorAll(`#preguntasTest .opcion-test[data-pregunta="${pregunta}"]`).forEach(opt => opt.classList.remove('selected'));
+                        this.classList.add('selected');
+                    });
+                });
+            }, 50);
+            window.calcularTestMiedo = function() {
+                let total = 0;
+                for(let i=1;i<=3;i++) {
+                    const selected = document.querySelector(`#preguntasTest .opcion-test[data-pregunta="${i}"].selected`);
+                    if(selected) total += parseInt(selected.dataset.puntaje);
+                }
+                let mensaje = "";
+                if(total <= 2) mensaje = "✅ Tu miedo es bajo y manejable. Sigue fortaleciendo tu confianza.";
+                else if(total <= 5) mensaje = "⚠️ Tienes un nivel moderado de miedo. Practicar respiración y enfrentar pequeños miedos te ayudará.";
+                else mensaje = "🫂 El miedo puede estar limitándote. Considera buscar apoyo profesional o hablar con alguien de confianza. No estás solo/a.";
+                document.getElementById('resultadoTestMiedo').innerHTML = `<strong>📊 Resultado:</strong> ${mensaje}`;
+                document.getElementById('resultadoTestMiedo').style.display = 'block';
+            };
+        }
+        else if (tipo === 'cajaMiedos') {
+            contenedor.innerHTML = `
+                <h3>📦 La Caja de los Miedos</h3>
+                <p>Escribe tu miedo, luego dale la vuelta para encontrar una forma de enfrentarlo.</p>
+                <textarea id="miMiedo" rows="3" class="form-control mb-3" style="background:rgba(255,255,255,0.1); color:white; border-radius:15px;" placeholder="¿A qué le temes en este momento?"></textarea>
+                <button class="btn-jugar" onclick="enfrentarMiedo()">Enfrentar mi miedo ✨</button>
+                <div id="respuestaMiedo" class="resultado-test"></div>
+            `;
+            window.enfrentarMiedo = function() {
+                const miedo = document.getElementById('miMiedo').value;
+                if(!miedo.trim()) { alert("Escribe primero tu miedo"); return; }
+                document.getElementById('respuestaMiedo').innerHTML = `<strong>💪 Pequeño paso:</strong> "Reconozco que tengo miedo a: ${miedo}. Pero puedo dar un paso pequeño como hablar de esto o respirar 3 veces."`;
+                document.getElementById('respuestaMiedo').style.display = 'block';
+            };
+        }
+        else if (tipo === 'valentia') {
+            contenedor.innerHTML = `
+                <h3>🦁 Mi Máscara de Valentía</h3>
+                <p>Describe cómo sería tu versión valiente y escribe lo que te diría</p>
+                <label style="font-weight:600;">Nombre de mi versión valiente:</label>
+                <input type="text" id="nombreValiente" class="form-control mb-3" style="background:rgba(255,255,255,0.1); color:white;" placeholder="Ej: Valiente Águila">
+                <label style="font-weight:600;">¿Qué me diría esa versión valiente?</label>
+                <textarea id="mensajeValiente" rows="3" class="form-control" style="background:rgba(255,255,255,0.1); color:white;" placeholder="Eres capaz, confía en ti..."></textarea>
+                <button class="btn-jugar mt-3" onclick="guardarValentia()">Guardar y recordar</button>
+                <div id="recuerdoValiente" class="resultado-test"></div>
+            `;
+            window.guardarValentia = function() {
+                const nombreVal = document.getElementById('nombreValiente').value || "Mi yo valiente";
+                const mensaje = document.getElementById('mensajeValiente').value || "Confío en mi fortaleza interior.";
+                document.getElementById('recuerdoValiente').innerHTML = `✨ ${nombreVal} te dice: "${mensaje}" ✨<br><small>Lleva este mensaje contigo cuando el miedo aparezca.</small>`;
+                document.getElementById('recuerdoValiente').style.display = 'block';
+            };
+        }
+        else if (tipo === 'afirmaciones') {
+            const afirmaciones = ["Soy más fuerte que mis miedos.", "Puedo respirar y calmarme.", "He superado desafíos antes.", "El miedo no me controla, yo lo gestiono.", "Pido ayuda cuando lo necesito."];
+            contenedor.innerHTML = `
+                <h3>💪 Afirmaciones Anti-miedo</h3>
+                <p>Toca una afirmación para repetirla en voz alta:</p>
+                <div id="listaAfirmaciones"></div>
+                <div id="afirmacionActual" style="margin-top:20px; font-size:22px; font-weight:bold; color:#d4a0ff;"></div>
+                <button class="btn-jugar mt-3" onclick="generarAfirmacion()">Generar nueva ✨</button>
+            `;
+            function cargarAfirmaciones() {
+                const cont = document.getElementById('listaAfirmaciones');
+                cont.innerHTML = '';
+                afirmaciones.forEach(af => {
+                    const btn = document.createElement('button');
+                    btn.textContent = af;
+                    btn.style.background = 'rgba(148,0,255,0.3)';
+                    btn.style.border = 'none';
+                    btn.style.borderRadius = '30px';
+                    btn.style.padding = '10px 18px';
+                    btn.style.margin = '8px';
+                    btn.style.cursor = 'pointer';
+                    btn.onclick = () => {
+                        document.getElementById('afirmacionActual').innerHTML = `🔊 "${af}"`;
+                        const audio = new SpeechSynthesisUtterance(af);
+                        audio.lang = 'es-ES';
+                        window.speechSynthesis.cancel();
+                        window.speechSynthesis.speak(audio);
+                    };
+                    cont.appendChild(btn);
+                });
+            }
+            window.generarAfirmacion = function() {
+                const random = afirmaciones[Math.floor(Math.random() * afirmaciones.length)];
+                document.getElementById('afirmacionActual').innerHTML = `🎙️ "${random}"`;
+                const audio = new SpeechSynthesisUtterance(random);
+                audio.lang = 'es-ES';
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(audio);
+            };
+            cargarAfirmaciones();
+            window.generarAfirmacion();
+        }
+    }
+
+    function cerrarModal() {
+        document.getElementById('modalJuego').classList.remove('active');
+        document.getElementById('contenidoJuego').innerHTML = '';
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+    window.abrirJuego = abrirJuego;
+    window.cerrarModal = cerrarModal;
+</script>
+</body>
+</html>
